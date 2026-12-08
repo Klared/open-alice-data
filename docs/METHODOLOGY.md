@@ -122,11 +122,21 @@ Papers found exclusively in Swepub have no corresponding OpenAlex record, theref
 
 ### 3.4 From papers to researchers
 
-- **Researchers.** uthors with at least four quantum papers at one of the 53 tracked institutions receive a researcher profile with publication counts, an h-index and two map axes. The first axis, *quantum share*, measures the proportion of their research output that is quantum. The second, *builder/thinker*, ranges from applied to theoretical research, scored using word lists applied to titles and abstracts. Both axes are rule-based and use no language model.
+- **Researchers.** Authors with at least four quantum papers at one of the 53 tracked institutions receive a researcher profile with publication counts, an h-index and two map axes. The first axis, *quantum share*, measures the proportion of their research output that is quantum. The second, *builder/thinker*, ranges from applied to theoretical research, scored using word lists applied to titles and abstracts. Both axes are rule-based and use no language model.
 - **Domains.** Each paper is scored against three application domains (computing, communication and sensing) and an "other" category by comparing its embedding with reference descriptions. Institution and country statistics assign each paper to the closest of the three application domains. Researcher profiles also report the “other” share.
 - **Duplicate authors.** OpenAlex sometimes represents the same researcher through multiple author records. Records sharing a surname are compared by name, publication years, affiliations, topics and keywords. They are merged when shared co-authors account for at least 15% of their combined co-authors. Records with different ORCIDs are never merged.
 - **Patents.** The European Patent Office database is searched by researcher name. Patents are retained when an inventor has a Swedish address or the applicant matches the researcher's institution.
 - **Opt-outs.** Researchers can request removal from the platform under the GDPR. Their map representation, profile, collaboration entry and publication list are removed. Their papers remain in aggregate statistics, and their names remain on co-authored papers and in other researchers' top co-author lists. Removal uses OpenAlex IDs or ORCIDs, never names. Deployment of the tool is blocked if a removed researcher's ORCID is still present.
+
+### 3.5 Author metadata refresh and author-anchored search
+
+**Problem.** OpenAlex has merged some author profiles since our corpus was first fetched, while our data kept the old author IDs. For example, OpenAlex lists 353 works for R. Abreu (A5107827756), while our data showed fewer.
+
+**Metadata refresh.** Researcher profiles are refreshed from the SweMetrics mirror of OpenAlex: the real OpenAlex work total, the last known institution and a refreshed h-index (only 16% of the old cached h-index values matched the current snapshot). The institution and country used by the maps are left unchanged, and scores derived from the old total, such as *quantum share* and the map position, are not recomputed.
+
+**Author-anchored search.** For the 4,990 researchers whose stored total differs from OpenAlex's by more than 10%, the quantum term patterns were run over all their works (74,544 hits, 31,809 new works after record checks). These works pass through the same classifier and Eikos steps as the SweMetrics search. In a blind check of 170 works labelled by Haiku, 94% of works admitted by the classifier and 96% of those admitted by Eikos were CORE, against 13% in the rejected control. Only 68% of works in particle-physics topics were CORE, because collider physics is mostly PERIPHERAL under our definition.
+
+**Scope decision.** 96% of the 15,138 admitted works carry no Nordic or Baltic country: they are the researchers' work abroad or earlier. The route therefore admits only works with at least one Nordic or Baltic authorship country (`require_nordic_country` in `corpus/config/swe_admission.json`), which leaves 622 works.
 
 ## 4. Why two builds differ
 
