@@ -1,20 +1,26 @@
 # Methodology: how the open-alice data is built
 
-The open-alice map shows quantum research in the Nordic and Baltic countries: who does it, where, on what, and
-with whom. This note explains how the papers and researchers behind the map are selected, how the quality of that
-selection was checked, and why the numbers change from one update to the next.
+The open-alice map presents quantum research in the Nordic and Baltic countries. This work explains how the papers and researchers behind the map are selected, how the quality of that selection was assessed, why the counts change between updates, and the strengths and limitations of our approach.
+
+Papers enter the corpus in two ways. Most are admitted by rules based on their OpenAlex topics and keywords, with weaker matches also required to contain a quantum term. The rest are admitted by two steps that pass for each paper: the rescue pass, which re-examines papers the rules excluded, and the SweMetrics search, which finds papers the OpenAlex search missed. In both steps, a classifier estimates from the title and abstract how likely a paper is to be core quantum research, and a language model decides the cases where the classifier is uncertain.
+
+The main strength of our approach is this individual check. When a second language model labelled samples of the papers admitted by the rescue pass, without knowing how they had been admitted, it judged about 83% to be core quantum research. Figure 1 shows this share for every admission route.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/core_share_by_route_dark.svg">
+  <img src="figures/core_share_by_route.svg" width="800" alt="Dot plot of the share of papers that Haiku 5.5 labelled core quantum research, by admission route, with 95% intervals. Rules alone: 83,732 papers, about 41%, plus or minus 6 points. Rescue pass: classifier, 2,071 papers, 87% (79–92%); Eikos 0.70 or more, 584 papers, 91% (84–95%); Eikos 0.50 to 0.70, 1,199 papers, 73% (64–81%). SweMetrics search, first run: classifier on OpenAlex, 483 papers, 68% (52–80%); Eikos on OpenAlex, 444 papers, 55% (40–69%); Swepub missed by OpenAlex, 506 papers, 88% (74–95%); Swepub only, 1,011 papers, 88% (74–95%).">
+</picture>
+
+**Figure 1.** Share of papers that are core quantum research, by admission route. Each dot indicates the proportion of papers classified as CORE by the second language model, without knowledge of their selection route, and the corresponding line shows the 95% confidence interval. The number on the left indicates how many papers were admitted through each route. The top row represents the rule-based selection, which involves no individual paper assessment. Its estimates are based on the 300 audit papers from Section 5 that are included in the current corpus, weighted by group size. The remaining rows correspond to the rescue pass (samples of 100 papers; Section 3.2) and the SweMetrics search (samples of 40 papers; Section 3.3). “Classifier” and “Eikos” indicate the criterion used for admission: the classifier score or a CORE judgement by Eikos, the pipeline’s language model. The associated numbers indicate the admission thresholds. The SweMetrics results correspond to the initial run, after which the thresholds for its two OpenAlex routes were increased to a classifier score of 0.85 and an Eikos probability of 0.70, respectively (Section 3.3).
 
 ## 1. Overview
 
-Everything starts from OpenAlex, an open database of research publications. Rules pick the quantum papers. A
-second pass, the rescue pass, re-examines papers the rules rejected. A wider search through SweMetrics and Swepub,
-the Swedish national publication index, adds papers that the OpenAlex search does not find. The researchers,
-topics and totals on the map are all derived from the resulting set of papers.
+The pipeline uses OpenAlex, an open database of research publications, as its primary data source. A set of rules identifies quantum-related papers, followed by a rescue pass that reassesses excluded publications. A broader search using SweMetrics and Swepub, the Swedish national publication index, captures additional papers missed by the OpenAlex search. The resulting corpus provides the basis for all researchers, topics and publication counts displayed on the map (Figure 2).
 
 ```mermaid
 flowchart TD
     OA[("OpenAlex")] --> RULES["Rule-based selection<br/>205,464 candidates"]
-    RULES -->|"83,732 included"| CORPUS["Quantum corpus"]
+    RULES -->|"83,732 admitted"| CORPUS["Quantum corpus"]
     RULES -->|"excluded by the content rule"| RESCUE["Rescue pass"]
     RESCUE -->|"3,890 rescued"| CORPUS
     SM[("SweMetrics:<br/>OpenAlex copy and Swepub")] --> WIDE["Wider text search<br/>and the same kind of check"]
@@ -33,196 +39,166 @@ flowchart TD
     class MAP out
 ```
 
+**Figure 2.** The pipeline, from the two data sources to the published map.
+
 ## 2. What counts as quantum research
 
-Throughout this note, a paper is labelled from its title and abstract as one of three classes:
+Throughout this work, papers are classified into three categories based on their titles and abstracts:
 
-- **CORE**: quantum physics or quantum technology is the central subject;
-- **PERIPHERAL**: quantum mechanics is only a tool, as in quantum chemistry or quantum dots used as nanomaterials;
+- **CORE**: quantum physics or quantum technology is the central subject of the research.
+- **PERIPHERAL**: quantum concepts, methods or technologies are used as tools to address research questions outside the core scope of quantum physics or quantum technology, rather than being the primary subject of investigation. For example, quantum chemistry or quantum dots used as nanomaterials.
 - **NOT**: not quantum research.
 
-Language models assign these labels by following a written rubric. Eikos-4B, a small language model run locally,
-does the labelling that the pipeline relies on. Two other language models, Haiku and Sonnet, label separate
-samples as independent checks. No domain expert has validated the rubric.
+Three language models assign the labels by following a written rubric:
+
+- **Eikos-4B**: a locally deployed language model fine-tuned from Qwen3.5-4B for decision-making tasks, also referred to as a Decision Model. It serves as the pipeline's primary classification model and assigns a probability to each of the three labels. The Eikos probability reported in Sections 3.2 and 3.3 refers specifically to the probability of the CORE label.
+- **Haiku 5.5**: a commercial general-purpose language model, used as an independent check on Eikos. It labels the 500 audit papers (section 5) and samples of the papers admitted by the rescue pass and the SweMetrics search (sections 3.2 and 3.3).
+- **Sonnet 5.5**: a larger commercial language model, used to check Haiku's labels on 50 of the audit papers (section 5).
 
 ## 3. How the data is built
 
 ### 3.1 Rule-based selection
 
-The corpus covers works with at least one author in Sweden, Norway, Denmark, Iceland, Finland, Estonia, Latvia or
-Lithuania, published 1950–2026. It uses each work's metadata (title, abstract, topics, keywords), never the full
-text.
+The corpus covers papers published 1950–2026 with at least one author affiliated with an institution in Sweden, Norway, Denmark, Iceland, Finland, Estonia, Latvia or Lithuania. Selection process relies exclusively on publication metadata (titles, abstracts, topics and keywords), without examining the full text.
 
-Works are fetched through 60 OpenAlex topics and 676 keywords derived from the explicitly quantum topics, which
-gives 205,464 candidates. A work is included when it has an explicitly quantum topic or a high-confidence keyword.
-Weaker matches also need a quantum term such as *quantum*, *qubit* or *entangl…*. For a lower-confidence keyword
-the term must be in the title; for a broad topic, in the title, abstract or OpenAlex keywords. Non-English works and
-non-papers (datasets, errata, editorials) are excluded.
+An initial search using 60 OpenAlex topics and 676 keywords derived from explicitly quantum topics yields 205,464 candidate records. A record is admitted directly if it is associated with an explicitly quantum topic or a high-confidence keyword. Weaker matches must satisfy an additional requirement, referred to as the _content rule_: the presence of at least one quantum-related term from a predefined list of 25 word patterns (e.g., *quantum*, *qubit* or *entangl\**). For lower-confidence keywords, the term must appear in the title, whereas for broader topics, it may appear in the title, abstract or OpenAlex keywords. Non-English records and records that are not papers
+(datasets, errata, editorials) are excluded.
 
-Result: **83,732 works included**. Of the 121,732 excluded, 105,615 failed only the content rule; the rest failed
-the language, work-type or Social Sciences checks.
+The rules admit **83,732 papers**. Of the 121,732 excluded records, 105,615 failed only the content rule. The remaining papers are excluded based on language, work type or their classification within the Social Sciences by OpenAlex.
 
 ### 3.2 Rescue pass
 
-**Why it exists.** Between two builds, OpenAlex replaced its keyword field. Generic terms such as "Quantum
-mechanics" became paper-specific phrases such as "effective Hamiltonian". Of the 13,709 works that the earlier
-build included and this one fetches but excludes, 73 % (10,007) had their quantum term only in the old keywords.
-A paper like *Josephson scanning tunneling microscopy* now gives the rule nothing to match. In the audit
-(section 5), Haiku labelled about a quarter of these excluded works CORE (22 of 85 sampled).
+The rescue pass was introduced in response to changes in OpenAlex's keyword assignment methodology. Broad terms such as "Quantum mechanics" were replaced by more paper-specific phrases, such as "effective Hamiltonian". Of the 13,709 papers admitted in the previous build but retrieved and excluded in the current one, 73% (10,007 papers) contained a qualifying quantum term exclusively in their previously assigned keywords. As a result, relevant papers such as _Josephson scanning tunneling microscopy_ no longer satisfy the selection rules. In the audit (Section 5), Haiku classified approximately a quarter of these excluded papers as CORE (22 of 85 sampled papers).
 
-**How it works.** The rescue pass reads the meaning of each paper's text instead of matching words, and admits
-only CORE works:
+The rescue pass addresses this limitation by assessing the semantic content of each paper rather than relying on explicit word matches. Its objective is to recover only CORE papers. The procedure consists of five steps:
 
-1. **Pool.** The pool holds the 70,191 works excluded only by the content rule that have an abstract of at least
-   200 characters. The 35,424 without one stay out, because there is too little text to judge.
-2. **Embeddings.** A text model (bge-large-en-v1.5) turns each title and abstract into an embedding, a list of
-   numbers that captures what the text is about. Papers on similar subjects get similar embeddings.
-3. **Labelled sample.** Eikos labels 4,000 pool works: 2,000 drawn at random and 2,000 drawn from works with
-   quantum-like vocabulary, so the sample holds enough CORE examples. Weights correct for that enrichment, and all
-   estimates use the random 2,000 only. By Eikos's labels on that sample, 6.2 % of the pool is CORE, about 4,350
-   works (95 % interval ±740).
-4. **Classifier.** A logistic regression, a simple statistical model, learns from the labelled sample how likely a
-   work is to be CORE given its embedding. On works it had not seen in training (5-fold cross-validation), it
-   separates CORE from the rest with an AUC of 0.961 against Eikos's labels (0.5 is chance, 1 is perfect).
-5. **Decision.** The classifier scores every work in the pool, and the score decides what happens next:
+1. **Pool**. The pool comprises 70,191 papers excluded solely by the content rule and containing an abstract of at least 200 characters. The remaining 35,424 papers stay excluded because they provide insufficient text for reliable classification.
+2. **Embeddings.** A text embedding model (bge-large-en-v1.5) converts the title and abstract  of each paper into a numerical vector representing its semantic content. Papers on similar research subjects have higher cosine similarity between their embeddings.
+3. **Labelled sample.**  Eikos classifies 4,000 papers from the candidate pool: 2,000 selected randomly and 2,000 selected based on the presence of quantum-related vocabulary. The second group increases the representation of CORE papers in the training data. Sample weights account for this bias, while population estimates are based exclusively on the random sample. According to Eikos's classifications, an estimated 6.2% of the pool consists of CORE papers, corresponding to approximately 4,350 publications (95% confidence interval: ±740 papers).
+4. **Classifier.** A logistic regression is trained on the labelled sample to estimate the probability that a paper belongs to the CORE category based on its embedding. Evaluation on held-out papers yields an AUC of 0.961, using Eikos's classifications as the reference labels.
+5. **Admission decision.** The trained classifier assigns a score to every paper in the candidate pool. This score determines the subsequent assessment and admission route (Figure 3).
 
-```mermaid
-flowchart TD
-    POOL["Pool: 70,191 excluded works<br/>with an abstract"] --> SCORE{"Classifier score<br/>(chance of being CORE)"}
-    SCORE -->|"0.71 or more"| ADM1["Admitted: 2,071"]
-    SCORE -->|"below 0.04"| DROP["Dropped: 54,422"]
-    SCORE -->|"in between"| BAND["Uncertain band: 13,698"]
-    BAND -->|"7,101 without an Eikos label"| OUT1["Excluded"]
-    BAND -->|"6,597 with an Eikos label"| EIKOS{"Eikos says CORE<br/>with probability 0.50 or more?"}
-    EIKOS -->|"yes"| ADM2["Admitted: 1,819"]
-    EIKOS -->|"no: 4,778"| OUT2["Excluded"]
-    classDef good fill:#dafbe1,stroke:#2da44e,color:#1f2328
-    classDef bad fill:#ffebe9,stroke:#cf222e,color:#1f2328
-    classDef maybe fill:#fff8c5,stroke:#d4a72c,color:#1f2328
-    class ADM1,ADM2 good
-    class DROP,OUT1,OUT2 bad
-    class BAND maybe
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/rescue_decision_dark.svg">
+  <img src="figures/rescue_decision.svg" width="800" alt="Flow diagram of the rescue pass. Of 70,191 excluded papers with an abstract, 2,071 with a classifier score of 0.71 or more are admitted, 54,422 below 0.04 are dropped, and 13,698 in between form an uncertain band. In the band, 7,101 papers without an Eikos label are excluded. Of the 6,597 with one, 1,819 with an Eikos probability of 0.50 or more are admitted and 4,778 are excluded.">
+</picture>
 
-The 0.71 cut-off is the lowest score at which 90 % of admitted works were CORE by Eikos's labels on held-out data
-(0.91 on 46 works). The 0.04 cut-off keeps 95 % of the CORE works above it. Eikos labels the 6,000 band works
-closest to 0.5, where the classifier is least sure; 597 more band works already had a label from the sample.
+**Figure 3.** The rescue pass's decision rule, with the number of papers at each step.
 
-**Results.** 3,890 works were rescued, and the corpus grows from 83,732 to 87,622 works. As an independent check,
-Haiku labelled 100 admitted works per route without knowing how they had been admitted:
+The upper threshold of 0.71 is the lowest classifier score that achieves a precision of at least 90% on the held-out data, using Eikos's labels as the reference (91% across 46 papers). The lower threshold of 0.04 retains 95% of CORE papers above it. The 13,698 papers falling between these thresholds constitute an uncertainty band. Of these, the 6,000 papers with classifier scores closest to 0.5, where classification uncertainty is highest, are submitted to Eikos for individual assessment. A further 597 papers already have Eikos labels from the labelled sample.
 
-| Route | Admitted | CORE (95 % interval) | NOT |
+In total, 3,890 papers were rescued, expanding the corpus from 83,732 to 87,622 papers. To independently assess the quality of the rescued papers, Haiku classifies a random sample of 100 admitted papers per route, without knowledge of their admission criterion.
+
+| Route | Admitted | CORE (95% interval) | NOT |
 | --- | ---: | ---: | ---: |
-| Classifier, score ≥ 0.71 | 2,071 | 87 % (79–92 %) | 4 % |
-| Eikos CORE, probability ≥ 0.70 | 584 | 91 % (84–95 %) | 0 % |
-| Eikos CORE, probability 0.50–0.70 | 1,199 | 73 % (64–81 %) | 2 % |
+| Classifier, score ≥ 0.71 | 2,071 | 87% (79–92%) | 4% |
+| Eikos CORE, probability ≥ 0.70 | 584 | 91% (84–95%) | 0% |
+| Eikos CORE, probability 0.50–0.70 | 1,199 | 73% (64–81%) | 2% |
 
-The Eikos rows cover the band works sent to Eikos; the other 36 Eikos admissions reuse labels from the sample.
-Weighted over the three routes, Haiku labels about 83 % of the rescued works CORE and about 3 % NOT. Recall, the
-share of the pool's CORE works that the pass finds, is roughly three quarters, with wide uncertainty. That figure
-sets the Haiku-checked admissions against Eikos's estimate of 4,350 CORE works in the pool, so it mixes two
-labellers.
+The two Eikos rows correspond to papers submitted for individual assessment within the uncertainty band. An additional 36 papers are admitted using existing Eikos labels from the labelled sample.
+
+Weighting the results by the number of papers admitted through each route, approximately 83% of the rescued papers are classified as CORE and 3% as NOT by Haiku. The estimated recall is approximately 75%, although this estimate carries substantial uncertainty. In particular, it combines assessments from two different language models: Haiku's estimated CORE proportion among the admitted papers and Eikos's estimate of 4,350 CORE papers in the candidate pool.
 
 ### 3.3 SweMetrics and Swepub
 
-The rule-based selection only sees works that OpenAlex tags with a quantum topic or keyword *and* with a Nordic or
-Baltic country. SweMetrics, a database service that holds a full copy of OpenAlex and of Swepub, lets a wider
-search find more. It looks for works whose title, abstract or keywords contain one of the corpus's 25 quantum
-terms, from three sources:
+The rule-based selection is limited to papers that OpenAlex associates with both a quantum-related topic or keyword and a Nordic or Baltic country. SweMetrics, a database service that maintains full copies of OpenAlex and Swepub, enables a broader search by identifying papers whose titles, abstracts or keywords match at least one of the 25 word patterns defined in the content rule. The search covers three groups of publications:
 
-- OpenAlex works with Nordic or Baltic authors;
-- Swepub works whose OpenAlex record lacks the Nordic country or the quantum term;
-- Swepub works with no OpenAlex record at all.
+- OpenAlex papers with Nordic or Baltic authors.
+- Swepub papers whose corresponding OpenAlex records lack the relevant country affiliation or quantum-related term.
+- Swepub papers without a corresponding OpenAlex record.
 
-The first search gave 22,909 new candidates. They go through the same kind of check as the rescue pass, with a
-classifier trained on these candidates and Eikos for the uncertain ones. Haiku labelled 40 admitted works per
-route without knowing the route:
+The initial search identifies 22,909 additional candidate papers. These are assessed using the same methodology as the rescue pass explained in Section 3.2.
 
-| Route | Admitted | CORE (95 % interval) |
+| Route | Admitted | CORE (95% interval) |
 | --- | ---: | ---: |
-| Classifier, OpenAlex search | 483 | 68 % (52–80 %) |
-| Eikos, OpenAlex search | 444 | 55 % (40–69 %) |
-| Swepub, missed by the OpenAlex search | 506 | 88 % (74–95 %) |
-| Swepub only | 1,011 | 88 % (74–95 %) |
+| Classifier, OpenAlex search | 483 | 68% (52–80%) |
+| Eikos, OpenAlex search | 444 | 55% (40–69%) |
+| Swepub, missed by the OpenAlex search | 506 | 88% (74–95%) |
+| Swepub only | 1,011 | 88% (74–95%) |
 
-At 68 % and 55 % CORE, the OpenAlex routes were too loose. They now need a classifier score of at least 0.85 or
-an Eikos probability of at least 0.70; the Swepub routes keep their original thresholds. The counts above are from
-that first run. Two control samples of rejected works put recall at roughly two thirds, a crude estimate.
-Swepub-only works have no OpenAlex record, so they stay off the map until their authors are linked to
-researchers. The search is repeated weekly for works newly added to the databases.
+The table presents the results of the initial run. Given the relatively low proportions of CORE papers admitted through the two OpenAlex routes (68% and 55%), their admission thresholds were subsequently increased to a minimum classifier score of 0.85 and a minimum Eikos CORE probability of 0.70, respectively. The thresholds for the Swepub routes remained unchanged. Based on two control samples of rejected papers, recall is estimated at approximately two thirds, although this estimate carries substantial uncertainty.
+
+Papers found exclusively in Swepub have no corresponding OpenAlex record, therefore they are not shown on the map until their authors can be linked to researchers. The search is repeated weekly to incorporate newly indexed publications.
 
 ### 3.4 From papers to researchers
 
-- **Researchers.** Authors with at least 4 quantum papers at one of 53 tracked institutions become researcher
-  records, with paper counts, h-index (the largest h such that h of their papers have each been cited at least h
-  times) and two map axes. The first axis is *quantum share*, how much of their output is quantum. The second is
-  *builder/thinker*, applied versus theoretical, scored with word lists over titles and abstracts. Both axes are
-  rule-based, with no language model.
-- **Domains.** Each paper is scored for three application areas (computing, communication and sensing) by
-  comparing its embedding with short reference descriptions of each area, plus one for "other". Institution and
-  country totals count each paper under the closest of the three areas; researcher profiles also show the
-  "other" share.
-- **Duplicate authors.** OpenAlex sometimes splits one researcher over several author records. Records with the
-  same surname are compared on name, publication years, affiliation, topics and keywords. They are fused when
-  their co-author lists overlap enough: shared co-authors make up at least 15 % of their combined co-authors.
-  Records with two different ORCIDs (a researcher's persistent identifier) are never fused.
-- **Patents** come from the European Patent Office: a search for each researcher's name, kept when an inventor
-  gives a Swedish address or when the applicant matches the researcher's institution.
-- **Opt-outs.** A researcher can ask to be removed (GDPR, the EU data-protection law). They then lose their point
-  on the map, their profile, their collaboration entry and their paper list. Their papers still count in the
-  totals, and their name stays on papers they co-authored and in other researchers' lists of top co-authors.
-  Matching uses OpenAlex ids or ORCID, never names, and publication is blocked if a removed researcher's ORCID is
-  still present.
+- **Researchers.** uthors with at least four quantum papers at one of the 53 tracked institutions receive a researcher profile with publication counts, an h-index and two map axes. The first axis, *quantum share*, measures the proportion of their research output that is quantum. The second, *builder/thinker*, ranges from applied to theoretical research, scored using word lists applied to titles and abstracts. Both axes are rule-based and use no language model.
+- **Domains.** Each paper is scored against three application domains (computing, communication and sensing) and an "other" category by comparing its embedding with reference descriptions. Institution and country statistics assign each paper to the closest of the three application domains. Researcher profiles also report the “other” share.
+- **Duplicate authors.** OpenAlex sometimes represents the same researcher through multiple author records. Records sharing a surname are compared by name, publication years, affiliations, topics and keywords. They are merged when shared co-authors account for at least 15% of their combined co-authors. Records with different ORCIDs are never merged.
+- **Patents.** The European Patent Office database is searched by researcher name. Patents are retained when an inventor has a Swedish address or the applicant matches the researcher's institution.
+- **Opt-outs.** Researchers can request removal from the platform under the GDPR. Their map representation, profile, collaboration entry and publication list are removed. Their papers remain in aggregate statistics, and their names remain on co-authored papers and in other researchers' top co-author lists. Removal uses OpenAlex IDs or ORCIDs, never names. Deployment of the tool is blocked if a removed researcher's ORCID is still present.
 
 ## 4. Why two builds differ
 
-OpenAlex keeps changing, so a rebuild does not reproduce the corpus. The previously deployed corpus (78,769 works)
-and this one (83,732) share 46,515 works.
+OpenAlex continuously expands its database with new publications and updates its algorithms for topic and keyword classification. Consequently, rebuilding the corpus using the same selection criteria does not necessarily yield the same set of papers. The previously deployed corpus (78,769 papers) and the current corpus (83,732 papers) share 46,515 papers.
 
-The new build no longer fetches 18,545 of the old works:
+Of the papers in the previous corpus, 18,545 are no longer retrieved for the following reasons:
 
-- 68.5 %: OpenAlex re-tagged them;
-- 15.8 %: their topic is not one this build fetches (a choice in this build, not an OpenAlex change);
-- 12.6 %: deleted or merged in OpenAlex;
-- 3.1 %: they lost their Nordic or Baltic country.
+- 68.5%: changes in OpenAlex topic or keyword assignments.
+- 15.8%: changes to the topics selected for retrieval in the current build, rather than changes in OpenAlex.
+- 12.6%: records deleted or merged in OpenAlex.
+- 3.1%: records no longer linked to a Nordic or Baltic country.
 
-Another 13,709 old works were fetched but excluded, almost all because of the keyword change in 3.2.
+A further 13,709 papers were retrieved but did not satisfy the selection rules, primarily due to the changes in keyword assignment described in Section 3.2.
 
-On the map, measured before the SweMetrics search was added, distinct papers went from 78,526 to 80,757 (+2.8 %).
-Institution paper counts correlate at 0.979 (Spearman rank correlation), and the ten largest institutions are the
-same ten. Researchers changed most: 9,766 deployed against 9,116 now, and only 6,703 person ids appear in both the
-deployed and the pre-rescue builds. The change sits mostly among researchers with few papers.
+Before adding the SweMetrics search, the number of distinct papers displayed on the map increased from 78,526 to 80,757 (+2.8%). Institutional publication counts remain highly consistent across the two builds, with a Spearman rank correlation of 0.979 and the same ten largest institutions.
+
+Researcher profiles show greater variation, with the number of researchers decreasing from 9,766 in the deployed build to 9,116 in the current build. Only 6,703 researcher IDs are shared between the deployed and pre-rescue builds. Most of this variation occurs among researchers with relatively few quantum publications.
 
 ## 5. How quality was checked
 
-500 works were sampled from three groups: 200 only in the old corpus, 200 only in the new one and 100 in both.
-About 30 % of works in each group have no usable abstract and were left out, so the shares below describe works
-with an abstract. The labellers did not know the group. Haiku and Eikos labelled all 500 from title and abstract, and
-Sonnet labelled 50 as a cross-check.
+The audit sampled 500 papers from three groups: 200 exclusive to the old corpus, 200 exclusive to the new corpus and 100 present in both. Approximately 30% of papers in each group lack a usable abstract and were excluded from the sampling pool, and are excluded from this check. Haiku and Eikos independently classified all 500 papers based on their titles and abstracts, without knowledge of their group. Sonnet classified a subset of 50 papers as an additional cross-check.
 
 | Group | CORE (Haiku / Eikos) | NOT (Haiku / Eikos) |
 | --- | ---: | ---: |
-| In both corpora | 51 % / 57 % | 11 % / 9 % |
-| Only in the new corpus | 28 % / 30 % | 43 % / 36 % |
-| Only in the old corpus | 19 % / 20 % | 56 % / 50 % |
+| In both corpora | 51% / 57% | 11% / 9% |
+| Only in the new corpus | 28% / 30% | 43% / 36% |
+| Only in the old corpus | 19% / 20% | 56% / 50% |
 
-Haiku and Eikos agree on 80.8 % of papers (Cohen's kappa 0.71, where 0 is chance and 1 is perfect agreement).
-Most disagreements fall between PERIPHERAL and NOT (52 of 96). Old works lost to OpenAlex re-tagging were almost
-never CORE (1 of 68 sampled). Old works lost to the keyword change were about a quarter CORE, and the rescue pass
-targets those.
+Haiku and Eikos agree on 80.8% of papers (Cohen's kappa 0.71), with most disagreements occurring between the PERIPHERAL and NOT categories (52 of 96 disagreements). 
 
-## 6. Limits
+Papers lost due to changes in OpenAlex topic assignments were rarely classified as CORE (1 of 68 sampled papers). In contrast, approximately a quarter of the papers excluded due to changes in keyword assignment were classified as CORE, motivating the introduction of the rescue pass described in Section 3.2.
 
-- The labels are language-model judgements from title and abstract, made with our own rubric, and no domain expert
-  has validated them.
-- Works without an abstract (35,424 of the content-rule exclusions) cannot be rescued.
-- The rescue pass asks Eikos about only the 6,000 most uncertain works. By the classifier's own estimate, the rest
-  of the uncertain band holds about 22 % of the band's CORE works.
-- Patent counts under-report for researchers whose patents were never searched.
-- OpenAlex changes over time, so rebuilding the data gives a different corpus (section 4).
+## 6. Strengths
 
-The changes we propose, to these limits and to other problems found in review, are in
-[METHODOLOGY_PROPOSED_CHANGES.md](METHODOLOGY_PROPOSED_CHANGES.md).
+The pipeline can identify quantum papers even when they contain none of the predefined quantum terms. Rather than relying on word matching, the rescue pass uses embeddings of titles and abstracts and a classifier trained on labelled examples (Section 3.2). Of the 300 rescued papers assessed by Haiku, 295 contained none of the content rule's 25 word patterns, and 246 of these were classified as CORE. Examples include *Phase-locked Josephson soliton oscillators* and *A set-up for flexible geometry optical lattices*.
 
-The code, the validation samples and their labels are in the open-alice-data repository; the README explains how
-to run the pipeline.
+The pipeline's precision and recall are quantitatively assessed. For each classifier admission route, Haiku independently labelled a sample without knowledge of the selection method, providing precision estimates with 95% confidence intervals (Sections 3.2 and 3.3). The rescue pass recovers approximately three quarters of the CORE papers in its candidate pool, while the SweMetrics search recovers roughly two thirds, although both estimates carry substantial uncertainty. Haiku and Eikos also show 80.8% agreement in the independent audit. 
+
+The 676 OpenAlex keywords used for retrieval are derived from publication data rather than selected manually. Keywords are chosen based on their association with explicitly quantum topics. For a keyword to admit papers without additional checks, at least 80% of the papers carrying it must belong to an explicitly quantum topic. 
+
+The use of complementary publication databases improves coverage. Swepub, the Swedish national publication index, captures papers that are either absent from OpenAlex or lack the relevant country or quantum metadata. The first SweMetrics run admitted 1,517 papers through Swepub, with 88% of the sampled papers classified as CORE by Haiku (Section 3.3).
+
+The methodology is transparent and open to independent inspection. The code, evaluation samples and classification labels are available in this repository, and both OpenAlex and Swepub are open databases. 
+
+Finally, the weekly SweMetrics search keeps the corpus up to date by incorporating newly indexed publications from both databases.
+
+## 7. Limitations
+
+**Selection**
+
+Most papers in the corpus have not been individually assessed. The 83,732 papers selected by the rules alone (Section 3.1) were admitted based on topic or keyword matches. The audit indicates that approximately 41% of those with an abstract are CORE according to Haiku (45% according to Eikos), while approximately a quarter are not quantum research. The higher precision reported in Sections 3.2 and 3.3 applies only to the rescue pass and the SweMetrics search, not to the corpus as a whole.
+
+The selection does not explicitly account for hardware-specific vocabulary or distinguish post-quantum cryptography from quantum research. The SweMetrics search requires at least one of the 25 word patterns and may therefore miss relevant papers on technologies such as optical tweezers. Unlike quantum cryptography, post-quantum cryptography relies on classical mathematical algorithms designed to resist attacks by quantum computers rather than exploiting quantum phenomena. Although it addresses the consequences of quantum computing, it falls outside our definition of CORE quantum research. Nevertheless, the presence of the term "quantum" allows such papers to satisfy the content rule and be classified under communication.
+
+The rescue pass has limited coverage of the excluded papers. Of those excluded solely by the content rule, 35,424 lack a usable abstract and cannot be reliably classified. Within the uncertainty band, only the 6,000 papers with classifier scores closest to 0.5 are submitted to Eikos for individual assessment. The classifier estimates that approximately 22% of the CORE papers in this band remain unexamined, although the actual proportion may be higher.
+
+Some papers admitted in the previous build are no longer retrieved because of changes in OpenAlex records, topic assignments, country affiliations or the selection of retrieval topics (Section 4). These papers fall outside the scope of the rescue pass, and up to approximately 2,100 may be CORE.
+
+**Labels and domains**
+
+The classification labels have not been validated by domain experts. They rely on language model judgements based on titles, abstracts and a predefined rubric. Furthermore, Eikos was fine-tuned for financial and rule-based decision tasks, making scientific publication classification outside its fine-tuning domain.
+
+Domain assignment has been evaluated only against internally defined word lists, without independent reference labels. Institution and country statistics assign every paper to computing, communication or sensing, even when none of these domains is appropriate. The map also does not distinguish between different quantum hardware technologies.
+
+**Researchers and patents**
+
+Geographical and institutional coverage is incomplete. Country-level statistics are based exclusively on the 53 tracked institutions, leaving 7.8% of the corpus unassigned to any country. Publications by the same researcher at different institutions are not aggregated, and the author deduplication procedure can incorrectly merge records belonging to different individuals.
+
+Patent matching relies on researcher names, supported by geographical or institutional information. Total patent counts do not distinguish between quantum and non-quantum patents. Quantum patent counts are estimated by identifying patents that belong to the same document clusters as a researcher's quantum publications, providing an approximate measure based on shared vocabulary. Patent counts are also incomplete for researchers whose patents have not been searched.
+
+**Rebuilds and reproducibility**
+
+Changes in OpenAlex's publication records, topic classifications and keyword assignments affect the reproducibility of the corpus. Consequently, rebuilding the pipeline can produce different publication and researcher counts even when the selection criteria remain unchanged (Section 4).
+
+The pipeline code, validation samples and classification labels are available in the open-alice-data repository, with execution instructions provided in the README.
