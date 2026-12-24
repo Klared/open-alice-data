@@ -1,0 +1,1715 @@
+{
+ "route_sizes": {
+  "classifier": 30240,
+  "eikos": 6583,
+  "rejected_classifier": 45184,
+  "rejected_eikos": 8028,
+  "title_only": 1194
+ },
+ "items": {
+  "phv_0001": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2042735267"
+  },
+  "phv_0002": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2139523907",
+   "eikos_p_core": 0.7849
+  },
+  "phv_0003": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W1972193798"
+  },
+  "phv_0004": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4307220575",
+   "eikos_p_core": 0.8898
+  },
+  "phv_0005": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W3011222015"
+  },
+  "phv_0006": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W231025652"
+  },
+  "phv_0007": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W1996400130"
+  },
+  "phv_0008": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2001462655"
+  },
+  "phv_0009": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2170453102"
+  },
+  "phv_0010": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2793418094"
+  },
+  "phv_0011": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2056091767"
+  },
+  "phv_0012": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2069045830"
+  },
+  "phv_0013": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2015445857"
+  },
+  "phv_0014": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2029391386"
+  },
+  "phv_0015": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2016653767"
+  },
+  "phv_0016": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2001369585"
+  },
+  "phv_0017": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2990971222",
+   "eikos_p_core": 0.7677
+  },
+  "phv_0018": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W4410889257"
+  },
+  "phv_0019": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4406335545"
+  },
+  "phv_0020": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2800243594",
+   "eikos_p_core": 0.8768
+  },
+  "phv_0021": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2070181471",
+   "eikos_p_core": 0.7095
+  },
+  "phv_0022": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2536997243"
+  },
+  "phv_0023": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W1973556751"
+  },
+  "phv_0024": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1997118214"
+  },
+  "phv_0025": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4321517636"
+  },
+  "phv_0026": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2804612035",
+   "eikos_p_core": 0.8421
+  },
+  "phv_0027": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2053625586"
+  },
+  "phv_0028": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W1998614207"
+  },
+  "phv_0029": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4404479764",
+   "eikos_p_core": 0.8244
+  },
+  "phv_0030": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2763377875"
+  },
+  "phv_0031": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2288299668",
+   "eikos_p_core": 0.8957
+  },
+  "phv_0032": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2111505677",
+   "eikos_p_core": 0.8551
+  },
+  "phv_0033": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W3034258360"
+  },
+  "phv_0034": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2083269090"
+  },
+  "phv_0035": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2978290919"
+  },
+  "phv_0036": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2095113950"
+  },
+  "phv_0037": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2013123246"
+  },
+  "phv_0038": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2945339263"
+  },
+  "phv_0039": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W7162672780",
+   "eikos_p_core": 0.7333
+  },
+  "phv_0040": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2068838487"
+  },
+  "phv_0041": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2066219187"
+  },
+  "phv_0042": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W4414553254"
+  },
+  "phv_0043": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4205246671"
+  },
+  "phv_0044": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2952846442"
+  },
+  "phv_0045": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1984437978"
+  },
+  "phv_0046": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2798174763"
+  },
+  "phv_0047": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2132256781"
+  },
+  "phv_0048": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2013731502",
+   "eikos_p_core": 0.8467
+  },
+  "phv_0049": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W3134196033"
+  },
+  "phv_0050": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2024838745"
+  },
+  "phv_0051": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W3020670262"
+  },
+  "phv_0052": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W4380741081"
+  },
+  "phv_0053": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2139649342"
+  },
+  "phv_0054": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2608742962"
+  },
+  "phv_0055": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2075148861"
+  },
+  "phv_0056": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2084479097"
+  },
+  "phv_0057": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2005840741"
+  },
+  "phv_0058": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4393070990"
+  },
+  "phv_0059": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W3107493221",
+   "eikos_p_core": 0.8783
+  },
+  "phv_0060": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2592311003",
+   "eikos_p_core": 0.8627
+  },
+  "phv_0061": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1977912952"
+  },
+  "phv_0062": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2060219488"
+  },
+  "phv_0063": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2009551653"
+  },
+  "phv_0064": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W184595783"
+  },
+  "phv_0065": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2506889499"
+  },
+  "phv_0066": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2001287897",
+   "eikos_p_core": 0.8627
+  },
+  "phv_0067": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W7208757447"
+  },
+  "phv_0068": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2126625603",
+   "eikos_p_core": 0.8627
+  },
+  "phv_0069": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2065063197"
+  },
+  "phv_0070": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4402751701"
+  },
+  "phv_0071": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2091406223"
+  },
+  "phv_0072": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2795669315"
+  },
+  "phv_0073": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2009062189",
+   "eikos_p_core": 0.8622
+  },
+  "phv_0074": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2165062463",
+   "eikos_p_core": 0.883
+  },
+  "phv_0075": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2990696429"
+  },
+  "phv_0076": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2158156081"
+  },
+  "phv_0077": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W3000163624"
+  },
+  "phv_0078": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W1972131136"
+  },
+  "phv_0079": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W1872002850"
+  },
+  "phv_0080": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2809952168"
+  },
+  "phv_0081": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W1979752520"
+  },
+  "phv_0082": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W4416793388"
+  },
+  "phv_0083": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4324395695",
+   "eikos_p_core": 0.8979
+  },
+  "phv_0084": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2735256259"
+  },
+  "phv_0085": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W3088530327"
+  },
+  "phv_0086": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4392639251",
+   "eikos_p_core": 0.8897
+  },
+  "phv_0087": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W3213878332"
+  },
+  "phv_0088": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2480537217"
+  },
+  "phv_0089": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W3157700596"
+  },
+  "phv_0090": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2022730884"
+  },
+  "phv_0091": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W4386865367"
+  },
+  "phv_0092": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2065384516"
+  },
+  "phv_0093": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2000921350",
+   "eikos_p_core": 0.8893
+  },
+  "phv_0094": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2068696748"
+  },
+  "phv_0095": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2556247302",
+   "eikos_p_core": 0.883
+  },
+  "phv_0096": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W7148967900"
+  },
+  "phv_0097": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2603893747"
+  },
+  "phv_0098": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2061663768"
+  },
+  "phv_0099": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4386328077",
+   "eikos_p_core": 0.8214
+  },
+  "phv_0100": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2313954054"
+  },
+  "phv_0101": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W1981902658"
+  },
+  "phv_0102": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4408509285",
+   "eikos_p_core": 0.7857
+  },
+  "phv_0103": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4322501335"
+  },
+  "phv_0104": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2884320986"
+  },
+  "phv_0105": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W1985405685"
+  },
+  "phv_0106": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2471886525"
+  },
+  "phv_0107": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4415013909"
+  },
+  "phv_0108": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W7138866235",
+   "eikos_p_core": 0.7553
+  },
+  "phv_0109": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2965641739"
+  },
+  "phv_0110": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2008545802"
+  },
+  "phv_0111": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2076328608",
+   "eikos_p_core": 0.7859
+  },
+  "phv_0112": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2037580852",
+   "eikos_p_core": 0.7454
+  },
+  "phv_0113": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W1980818879"
+  },
+  "phv_0114": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1979568052"
+  },
+  "phv_0115": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4231732877",
+   "eikos_p_core": 0.7827
+  },
+  "phv_0116": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4405467350",
+   "eikos_p_core": 0.8502
+  },
+  "phv_0117": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2094186759",
+   "eikos_p_core": 0.8928
+  },
+  "phv_0118": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2899869912",
+   "eikos_p_core": 0.859
+  },
+  "phv_0119": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W1977459853",
+   "eikos_p_core": 0.8802
+  },
+  "phv_0120": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4307887797"
+  },
+  "phv_0121": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2077669707"
+  },
+  "phv_0122": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2027812247",
+   "eikos_p_core": 0.8457
+  },
+  "phv_0123": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2740199587"
+  },
+  "phv_0124": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1559115529"
+  },
+  "phv_0125": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2091285577"
+  },
+  "phv_0126": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2972935557",
+   "eikos_p_core": 0.8105
+  },
+  "phv_0127": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2003478171"
+  },
+  "phv_0128": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2810692780",
+   "eikos_p_core": 0.8248
+  },
+  "phv_0129": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2794524085"
+  },
+  "phv_0130": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2042358837"
+  },
+  "phv_0131": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2149839280"
+  },
+  "phv_0132": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2801310538"
+  },
+  "phv_0133": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1963873631"
+  },
+  "phv_0134": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2078063286"
+  },
+  "phv_0135": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2922224212",
+   "eikos_p_core": 0.8794
+  },
+  "phv_0136": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W1978339834",
+   "eikos_p_core": 0.702
+  },
+  "phv_0137": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2022800639"
+  },
+  "phv_0138": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2021469911"
+  },
+  "phv_0139": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4410858750",
+   "eikos_p_core": 0.9131
+  },
+  "phv_0140": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W3098469407",
+   "eikos_p_core": 0.8196
+  },
+  "phv_0141": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2542637105"
+  },
+  "phv_0142": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W3093421770"
+  },
+  "phv_0143": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2001067602"
+  },
+  "phv_0144": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2785365918",
+   "eikos_p_core": 0.7574
+  },
+  "phv_0145": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2065886448"
+  },
+  "phv_0146": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2126596223",
+   "eikos_p_core": 0.8423
+  },
+  "phv_0147": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2090730746",
+   "eikos_p_core": 0.8069
+  },
+  "phv_0148": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W1943388261",
+   "eikos_p_core": 0.8769
+  },
+  "phv_0149": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2003667753"
+  },
+  "phv_0150": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W292934687"
+  },
+  "phv_0151": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2253881597"
+  },
+  "phv_0152": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2078649732"
+  },
+  "phv_0153": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W629916516"
+  },
+  "phv_0154": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2089899773"
+  },
+  "phv_0155": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W4384007574"
+  },
+  "phv_0156": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2950068078"
+  },
+  "phv_0157": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1995620949"
+  },
+  "phv_0158": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4412288805"
+  },
+  "phv_0159": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4390779967"
+  },
+  "phv_0160": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4394972901",
+   "eikos_p_core": 0.7922
+  },
+  "phv_0161": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W3049299808",
+   "eikos_p_core": 0.7519
+  },
+  "phv_0162": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2120904926",
+   "eikos_p_core": 0.8835
+  },
+  "phv_0163": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4206156842"
+  },
+  "phv_0164": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W100134932"
+  },
+  "phv_0165": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2253175760",
+   "eikos_p_core": 0.7062
+  },
+  "phv_0166": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2938234872",
+   "eikos_p_core": 0.8421
+  },
+  "phv_0167": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W1140627380"
+  },
+  "phv_0168": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2972679638",
+   "eikos_p_core": 0.8259
+  },
+  "phv_0169": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2093405749"
+  },
+  "phv_0170": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2077044216",
+   "eikos_p_core": 0.8336
+  },
+  "phv_0171": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2325227470"
+  },
+  "phv_0172": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2560759864"
+  },
+  "phv_0173": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2899552465"
+  },
+  "phv_0174": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W1606103507",
+   "eikos_p_core": 0.7921
+  },
+  "phv_0175": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W4290713192"
+  },
+  "phv_0176": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4411078928",
+   "eikos_p_core": 0.803
+  },
+  "phv_0177": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W7113006729"
+  },
+  "phv_0178": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2074613343"
+  },
+  "phv_0179": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4298130093"
+  },
+  "phv_0180": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2027660014"
+  },
+  "phv_0181": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2602832050"
+  },
+  "phv_0182": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W4321167474"
+  },
+  "phv_0183": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W4232754265"
+  },
+  "phv_0184": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W3196362003"
+  },
+  "phv_0185": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W7169858001",
+   "eikos_p_core": 0.8834
+  },
+  "phv_0186": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2808379601",
+   "eikos_p_core": 0.8213
+  },
+  "phv_0187": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2149818806",
+   "eikos_p_core": 0.8441
+  },
+  "phv_0188": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2965258362"
+  },
+  "phv_0189": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4401504330"
+  },
+  "phv_0190": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4417530534"
+  },
+  "phv_0191": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2971296834"
+  },
+  "phv_0192": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W3034373209",
+   "eikos_p_core": 0.8673
+  },
+  "phv_0193": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2051490450",
+   "eikos_p_core": 0.7397
+  },
+  "phv_0194": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2063059393"
+  },
+  "phv_0195": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4239035282"
+  },
+  "phv_0196": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2060909807"
+  },
+  "phv_0197": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2776931993"
+  },
+  "phv_0198": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2027282707"
+  },
+  "phv_0199": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2602107298"
+  },
+  "phv_0200": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2583788119",
+   "eikos_p_core": 0.8732
+  },
+  "phv_0201": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2026838033"
+  },
+  "phv_0202": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W3176800106",
+   "eikos_p_core": 0.904
+  },
+  "phv_0203": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2624703175"
+  },
+  "phv_0204": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2979980365"
+  },
+  "phv_0205": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2810006640"
+  },
+  "phv_0206": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W1986192469",
+   "eikos_p_core": 0.7076
+  },
+  "phv_0207": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2775480858",
+   "eikos_p_core": 0.8552
+  },
+  "phv_0208": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4413857561"
+  },
+  "phv_0209": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W1981016784"
+  },
+  "phv_0210": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2119042068"
+  },
+  "phv_0211": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2982520230"
+  },
+  "phv_0212": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4407893608"
+  },
+  "phv_0213": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2089352893"
+  },
+  "phv_0214": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W4415158381"
+  },
+  "phv_0215": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2036353387",
+   "eikos_p_core": 0.8794
+  },
+  "phv_0216": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W112066054"
+  },
+  "phv_0217": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2079970056",
+   "eikos_p_core": 0.7825
+  },
+  "phv_0218": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2980381074"
+  },
+  "phv_0219": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2002284765"
+  },
+  "phv_0220": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W1965044795"
+  },
+  "phv_0221": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4226479372"
+  },
+  "phv_0222": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1974980065"
+  },
+  "phv_0223": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2140815546"
+  },
+  "phv_0224": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W3113863233",
+   "eikos_p_core": 0.822
+  },
+  "phv_0225": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4390875612"
+  },
+  "phv_0226": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2074899539"
+  },
+  "phv_0227": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2020384198"
+  },
+  "phv_0228": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2025627535"
+  },
+  "phv_0229": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2037736067"
+  },
+  "phv_0230": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2488182787",
+   "eikos_p_core": 0.8769
+  },
+  "phv_0231": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2607552261"
+  },
+  "phv_0232": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2161649436"
+  },
+  "phv_0233": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2050123735"
+  },
+  "phv_0234": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2034413021"
+  },
+  "phv_0235": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2007915742"
+  },
+  "phv_0236": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2064175370"
+  },
+  "phv_0237": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W7133555991",
+   "eikos_p_core": 0.806
+  },
+  "phv_0238": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W7166827372"
+  },
+  "phv_0239": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4410087597",
+   "eikos_p_core": 0.703
+  },
+  "phv_0240": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W1983539033"
+  },
+  "phv_0241": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4399708347"
+  },
+  "phv_0242": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W3002243537",
+   "eikos_p_core": 0.8336
+  },
+  "phv_0243": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2802410012",
+   "eikos_p_core": 0.7639
+  },
+  "phv_0244": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W4416158526"
+  },
+  "phv_0245": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2525259768"
+  },
+  "phv_0246": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2017986009"
+  },
+  "phv_0247": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2116210980",
+   "eikos_p_core": 0.8502
+  },
+  "phv_0248": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2013270946"
+  },
+  "phv_0249": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2057348830"
+  },
+  "phv_0250": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W3204387783"
+  },
+  "phv_0251": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2021660843"
+  },
+  "phv_0252": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1973776522"
+  },
+  "phv_0253": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2057718868"
+  },
+  "phv_0254": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W3208117079",
+   "eikos_p_core": 0.709
+  },
+  "phv_0255": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W1650652181"
+  },
+  "phv_0256": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2070883919"
+  },
+  "phv_0257": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2159443818"
+  },
+  "phv_0258": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2160893642"
+  },
+  "phv_0259": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W1978123662",
+   "eikos_p_core": 0.8953
+  },
+  "phv_0260": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W7215340414"
+  },
+  "phv_0261": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2134893558"
+  },
+  "phv_0262": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4313335945"
+  },
+  "phv_0263": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1925237494"
+  },
+  "phv_0264": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W1905583087"
+  },
+  "phv_0265": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W3194116555"
+  },
+  "phv_0266": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2801264143"
+  },
+  "phv_0267": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2066834135"
+  },
+  "phv_0268": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2083358568"
+  },
+  "phv_0269": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2082748334"
+  },
+  "phv_0270": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W1987072839",
+   "eikos_p_core": 0.8457
+  },
+  "phv_0271": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1581069706"
+  },
+  "phv_0272": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W3142463805"
+  },
+  "phv_0273": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2021937707"
+  },
+  "phv_0274": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2003782212"
+  },
+  "phv_0275": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W7140204928",
+   "eikos_p_core": 0.8421
+  },
+  "phv_0276": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2560381611"
+  },
+  "phv_0277": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2597336380"
+  },
+  "phv_0278": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2036812341"
+  },
+  "phv_0279": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2005650776"
+  },
+  "phv_0280": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2153688047"
+  },
+  "phv_0281": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4390756309",
+   "eikos_p_core": 0.9138
+  },
+  "phv_0282": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4296349010"
+  },
+  "phv_0283": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2013973371"
+  },
+  "phv_0284": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W1646000538"
+  },
+  "phv_0285": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2028081599"
+  },
+  "phv_0286": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2087547886"
+  },
+  "phv_0287": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W3091985877"
+  },
+  "phv_0288": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2771344837"
+  },
+  "phv_0289": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W3202766478"
+  },
+  "phv_0290": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2598109365"
+  },
+  "phv_0291": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W3090332925"
+  },
+  "phv_0292": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W1977169477",
+   "eikos_p_core": 0.7033
+  },
+  "phv_0293": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W3022834970",
+   "eikos_p_core": 0.8079
+  },
+  "phv_0294": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2033700862"
+  },
+  "phv_0295": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W1527055766",
+   "eikos_p_core": 0.8367
+  },
+  "phv_0296": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2278751229"
+  },
+  "phv_0297": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1669956897"
+  },
+  "phv_0298": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2072261377",
+   "eikos_p_core": 0.8113
+  },
+  "phv_0299": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2917570061"
+  },
+  "phv_0300": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2755393296"
+  },
+  "phv_0301": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2048941848"
+  },
+  "phv_0302": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2099862065"
+  },
+  "phv_0303": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W1976503733"
+  },
+  "phv_0304": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2621154975"
+  },
+  "phv_0305": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1515813554"
+  },
+  "phv_0306": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1977880796"
+  },
+  "phv_0307": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2889377038"
+  },
+  "phv_0308": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2004492571"
+  },
+  "phv_0309": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W1817841263"
+  },
+  "phv_0310": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W7165425219"
+  },
+  "phv_0311": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W3014722180",
+   "eikos_p_core": 0.8305
+  },
+  "phv_0312": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2107451444"
+  },
+  "phv_0313": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2036947392",
+   "eikos_p_core": 0.776
+  },
+  "phv_0314": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2809498227",
+   "eikos_p_core": 0.7382
+  },
+  "phv_0315": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W1997752884",
+   "eikos_p_core": 0.8835
+  },
+  "phv_0316": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4412262043"
+  },
+  "phv_0317": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4224042898"
+  },
+  "phv_0318": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2002261657"
+  },
+  "phv_0319": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W1991530598"
+  },
+  "phv_0320": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2113072244",
+   "eikos_p_core": 0.7607
+  },
+  "phv_0321": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W3129635068"
+  },
+  "phv_0322": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2032488846"
+  },
+  "phv_0323": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W3205360794"
+  },
+  "phv_0324": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W3120856393"
+  },
+  "phv_0325": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W1981783328"
+  },
+  "phv_0326": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2048265337"
+  },
+  "phv_0327": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W4255964850"
+  },
+  "phv_0328": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W43065729"
+  },
+  "phv_0329": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1976594199"
+  },
+  "phv_0330": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2027654451"
+  },
+  "phv_0331": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2989597844",
+   "eikos_p_core": 0.9068
+  },
+  "phv_0332": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2070361042"
+  },
+  "phv_0333": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W1996978958"
+  },
+  "phv_0334": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2037374875"
+  },
+  "phv_0335": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2890967723"
+  },
+  "phv_0336": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W7134826296",
+   "eikos_p_core": 0.892
+  },
+  "phv_0337": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2796277066"
+  },
+  "phv_0338": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W1488728920"
+  },
+  "phv_0339": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1504624579"
+  },
+  "phv_0340": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4412241118",
+   "eikos_p_core": 0.9251
+  },
+  "phv_0341": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1987888775"
+  },
+  "phv_0342": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4417339388"
+  },
+  "phv_0343": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W4251555668"
+  },
+  "phv_0344": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4414461444"
+  },
+  "phv_0345": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2062755392"
+  },
+  "phv_0346": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4255207864"
+  },
+  "phv_0347": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2161832247"
+  },
+  "phv_0348": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2047066145"
+  },
+  "phv_0349": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2045816465",
+   "eikos_p_core": 0.7516
+  },
+  "phv_0350": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2149341810",
+   "eikos_p_core": 0.8289
+  },
+  "phv_0351": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4401878298"
+  },
+  "phv_0352": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2020607539",
+   "eikos_p_core": 0.827
+  },
+  "phv_0353": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2207076474"
+  },
+  "phv_0354": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4290717958"
+  },
+  "phv_0355": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2343339093",
+   "eikos_p_core": 0.822
+  },
+  "phv_0356": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W3150989418"
+  },
+  "phv_0357": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2027486907"
+  },
+  "phv_0358": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2092503496"
+  },
+  "phv_0359": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2083800892"
+  },
+  "phv_0360": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W3120060992"
+  },
+  "phv_0361": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2138924508"
+  },
+  "phv_0362": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2752292056"
+  },
+  "phv_0363": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W3103556941"
+  },
+  "phv_0364": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W1976488910"
+  },
+  "phv_0365": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4244006704"
+  },
+  "phv_0366": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2488209481"
+  },
+  "phv_0367": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2312439685"
+  },
+  "phv_0368": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2049441751"
+  },
+  "phv_0369": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2082854542"
+  },
+  "phv_0370": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2904017278"
+  },
+  "phv_0371": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2001523245"
+  },
+  "phv_0372": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4286507508",
+   "eikos_p_core": 0.8467
+  },
+  "phv_0373": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4392884977",
+   "eikos_p_core": 0.8003
+  },
+  "phv_0374": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4386935974"
+  },
+  "phv_0375": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2014714329"
+  },
+  "phv_0376": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W3119325979"
+  },
+  "phv_0377": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2800351080"
+  },
+  "phv_0378": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W7235906140"
+  },
+  "phv_0379": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2043272316",
+   "eikos_p_core": 0.8662
+  },
+  "phv_0380": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W3011671851"
+  },
+  "phv_0381": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W2094120188",
+   "eikos_p_core": 0.7546
+  },
+  "phv_0382": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W4321259271"
+  },
+  "phv_0383": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2753041030"
+  },
+  "phv_0384": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2126485536"
+  },
+  "phv_0385": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2001536720"
+  },
+  "phv_0386": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4413620123",
+   "eikos_p_core": 0.8024
+  },
+  "phv_0387": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W7165984021"
+  },
+  "phv_0388": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2941840930"
+  },
+  "phv_0389": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W4383567836"
+  },
+  "phv_0390": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2529011804"
+  },
+  "phv_0391": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4386069818",
+   "eikos_p_core": 0.8207
+  },
+  "phv_0392": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W2069566180"
+  },
+  "phv_0393": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4394710208",
+   "eikos_p_core": 0.7607
+  },
+  "phv_0394": {
+   "stratum": "classifier",
+   "work_id": "https://openalex.org/W2471754540"
+  },
+  "phv_0395": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W7119074311",
+   "eikos_p_core": 0.7996
+  },
+  "phv_0396": {
+   "stratum": "title_only",
+   "work_id": "https://openalex.org/W2042160439"
+  },
+  "phv_0397": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4362471166",
+   "eikos_p_core": 0.8822
+  },
+  "phv_0398": {
+   "stratum": "rejected_eikos",
+   "work_id": "https://openalex.org/W2044712823"
+  },
+  "phv_0399": {
+   "stratum": "rejected_classifier",
+   "work_id": "https://openalex.org/W3192480823"
+  },
+  "phv_0400": {
+   "stratum": "eikos",
+   "work_id": "https://openalex.org/W4414927153",
+   "eikos_p_core": 0.8835
+  }
+ },
+ "final_eikos_floor": {
+  "eikos_min_p": 0.8,
+  "papers_kept": 4164
+ }
+}

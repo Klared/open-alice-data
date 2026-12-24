@@ -1,0 +1,1002 @@
+{
+ "nap_0001": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W3128582826",
+  "sample_item": "rs_00681"
+ },
+ "nap_0002": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W1992498670",
+  "sample_item": "rs_03843"
+ },
+ "nap_0003": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4403240112",
+  "sample_item": "rs_02901"
+ },
+ "nap_0004": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W267163561",
+  "sample_item": "rs_02941"
+ },
+ "nap_0005": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2090329151",
+  "sample_item": "rs_02972"
+ },
+ "nap_0006": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2485845704",
+  "sample_item": "rs_02778"
+ },
+ "nap_0007": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4390959371",
+  "sample_item": "rs_02345"
+ },
+ "nap_0008": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W7250328682",
+  "sample_item": "rs_03545"
+ },
+ "nap_0009": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W7163130149",
+  "sample_item": "rs_03867"
+ },
+ "nap_0010": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W1992950059",
+  "sample_item": "rs_00259"
+ },
+ "nap_0011": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2094310716",
+  "sample_item": "rs_01679"
+ },
+ "nap_0012": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W1500702598",
+  "sample_item": "rs_03997"
+ },
+ "nap_0013": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2014310191",
+  "sample_item": "rs_02556"
+ },
+ "nap_0014": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2123183749",
+  "sample_item": "rs_00091"
+ },
+ "nap_0015": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2044949739",
+  "sample_item": "rs_03222"
+ },
+ "nap_0016": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1977658367",
+  "sample_item": "rs_02992"
+ },
+ "nap_0017": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2102182877",
+  "sample_item": "rs_03608"
+ },
+ "nap_0018": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W3123754380",
+  "sample_item": "rs_02086"
+ },
+ "nap_0019": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2156198815",
+  "sample_item": "rs_00136"
+ },
+ "nap_0020": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2917606429",
+  "sample_item": "rs_02898"
+ },
+ "nap_0021": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2887458355",
+  "sample_item": "rs_00333"
+ },
+ "nap_0022": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2972397149",
+  "sample_item": "rs_02780"
+ },
+ "nap_0023": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W787741832",
+  "sample_item": "rs_02857"
+ },
+ "nap_0024": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4413862816",
+  "sample_item": "rs_01777"
+ },
+ "nap_0025": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4410825843",
+  "sample_item": "rs_01121"
+ },
+ "nap_0026": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W3016003966",
+  "sample_item": "rs_01852"
+ },
+ "nap_0027": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2127651331",
+  "sample_item": "rs_03861"
+ },
+ "nap_0028": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2140694444",
+  "sample_item": "rs_00011"
+ },
+ "nap_0029": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2116391129",
+  "sample_item": "rs_03497"
+ },
+ "nap_0030": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2142380871",
+  "sample_item": "rs_01815"
+ },
+ "nap_0031": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W4393342471",
+  "sample_item": "rs_02554"
+ },
+ "nap_0032": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2083503570",
+  "sample_item": "rs_02876"
+ },
+ "nap_0033": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2070845551",
+  "sample_item": "rs_00441"
+ },
+ "nap_0034": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2076539823",
+  "sample_item": "rs_00377"
+ },
+ "nap_0035": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4403496365",
+  "sample_item": "rs_02986"
+ },
+ "nap_0036": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W7123359978",
+  "sample_item": "rs_01355"
+ },
+ "nap_0037": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2022865619",
+  "sample_item": "rs_02101"
+ },
+ "nap_0038": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2039588323",
+  "sample_item": "rs_03970"
+ },
+ "nap_0039": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W1571706710",
+  "sample_item": "rs_01064"
+ },
+ "nap_0040": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W1677003974",
+  "sample_item": "rs_01278"
+ },
+ "nap_0041": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2013489500",
+  "sample_item": "rs_01202"
+ },
+ "nap_0042": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2319936255",
+  "sample_item": "rs_01076"
+ },
+ "nap_0043": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2050928667",
+  "sample_item": "rs_00640"
+ },
+ "nap_0044": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4224029210",
+  "sample_item": "rs_00044"
+ },
+ "nap_0045": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4287377046",
+  "sample_item": "rs_02767"
+ },
+ "nap_0046": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2006751600",
+  "sample_item": "rs_01213"
+ },
+ "nap_0047": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2099594230",
+  "sample_item": "rs_01760"
+ },
+ "nap_0048": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2891782044",
+  "sample_item": "rs_02776"
+ },
+ "nap_0049": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2026750828",
+  "sample_item": "rs_02049"
+ },
+ "nap_0050": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2122870303",
+  "sample_item": "rs_02640"
+ },
+ "nap_0051": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2215446893",
+  "sample_item": "rs_02860"
+ },
+ "nap_0052": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2224434886",
+  "sample_item": "rs_01932"
+ },
+ "nap_0053": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2944206209",
+  "sample_item": "rs_03975"
+ },
+ "nap_0054": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4396889562",
+  "sample_item": "rs_02285"
+ },
+ "nap_0055": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2003313426",
+  "sample_item": "rs_03293"
+ },
+ "nap_0056": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W7225399786",
+  "sample_item": "rs_03224"
+ },
+ "nap_0057": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1628702418",
+  "sample_item": "rs_01811"
+ },
+ "nap_0058": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2035172843",
+  "sample_item": "rs_00556"
+ },
+ "nap_0059": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2800103320",
+  "sample_item": "rs_00496"
+ },
+ "nap_0060": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W4387360341",
+  "sample_item": "rs_03115"
+ },
+ "nap_0061": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2063501639",
+  "sample_item": "rs_00641"
+ },
+ "nap_0062": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W1996577271",
+  "sample_item": "rs_03726"
+ },
+ "nap_0063": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2323748563",
+  "sample_item": "rs_03914"
+ },
+ "nap_0064": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2164854947",
+  "sample_item": "rs_02129"
+ },
+ "nap_0065": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W4411960931",
+  "sample_item": "rs_03785"
+ },
+ "nap_0066": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2527013643",
+  "sample_item": "rs_01843"
+ },
+ "nap_0067": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2047778387",
+  "sample_item": "rs_03983"
+ },
+ "nap_0068": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W774117738",
+  "sample_item": "rs_00008"
+ },
+ "nap_0069": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2158531800",
+  "sample_item": "rs_01730"
+ },
+ "nap_0070": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2583311685",
+  "sample_item": "rs_01584"
+ },
+ "nap_0071": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2884528041",
+  "sample_item": "rs_02076"
+ },
+ "nap_0072": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2140421224",
+  "sample_item": "rs_00652"
+ },
+ "nap_0073": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W3043244704",
+  "sample_item": "rs_01878"
+ },
+ "nap_0074": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2994687406",
+  "sample_item": "rs_00089"
+ },
+ "nap_0075": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W3045567958",
+  "sample_item": "rs_02124"
+ },
+ "nap_0076": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2888708578",
+  "sample_item": "rs_03866"
+ },
+ "nap_0077": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W4221038878",
+  "sample_item": "rs_01161"
+ },
+ "nap_0078": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2731308583",
+  "sample_item": "rs_03051"
+ },
+ "nap_0079": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2807239554",
+  "sample_item": "rs_00132"
+ },
+ "nap_0080": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2247476250",
+  "sample_item": "rs_02272"
+ },
+ "nap_0081": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2063503945",
+  "sample_item": "rs_00030"
+ },
+ "nap_0082": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2617538860",
+  "sample_item": "rs_03797"
+ },
+ "nap_0083": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W649110131",
+  "sample_item": "rs_02577"
+ },
+ "nap_0084": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1988499811",
+  "sample_item": "rs_01583"
+ },
+ "nap_0085": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4414160093",
+  "sample_item": "rs_01353"
+ },
+ "nap_0086": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2362954735",
+  "sample_item": "rs_01820"
+ },
+ "nap_0087": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W7117582146",
+  "sample_item": "rs_02034"
+ },
+ "nap_0088": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2143115911",
+  "sample_item": "rs_01995"
+ },
+ "nap_0089": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2045873804",
+  "sample_item": "rs_02585"
+ },
+ "nap_0090": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1966236361",
+  "sample_item": "rs_01721"
+ },
+ "nap_0091": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W3187413961",
+  "sample_item": "rs_02723"
+ },
+ "nap_0092": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W3127635791",
+  "sample_item": "rs_02656"
+ },
+ "nap_0093": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W4366425382",
+  "sample_item": "rs_00193"
+ },
+ "nap_0094": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W4412964306",
+  "sample_item": "rs_02080"
+ },
+ "nap_0095": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2574677836",
+  "sample_item": "rs_00983"
+ },
+ "nap_0096": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2170268976",
+  "sample_item": "rs_00710"
+ },
+ "nap_0097": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2912700515",
+  "sample_item": "rs_03511"
+ },
+ "nap_0098": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2591315994",
+  "sample_item": "rs_02340"
+ },
+ "nap_0099": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2559541385",
+  "sample_item": "rs_02469"
+ },
+ "nap_0100": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W1980697059",
+  "sample_item": "rs_02953"
+ },
+ "nap_0101": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2748601562",
+  "sample_item": "rs_00116"
+ },
+ "nap_0102": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2025612148",
+  "sample_item": "rs_03940"
+ },
+ "nap_0103": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4404294407",
+  "sample_item": "rs_01769"
+ },
+ "nap_0104": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2014040402",
+  "sample_item": "rs_01071"
+ },
+ "nap_0105": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2050735374",
+  "sample_item": "rs_03553"
+ },
+ "nap_0106": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2010645976",
+  "sample_item": "rs_01084"
+ },
+ "nap_0107": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1990849555",
+  "sample_item": "rs_00535"
+ },
+ "nap_0108": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2093468136",
+  "sample_item": "rs_03382"
+ },
+ "nap_0109": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2917577889",
+  "sample_item": "rs_00251"
+ },
+ "nap_0110": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1994001933",
+  "sample_item": "rs_02976"
+ },
+ "nap_0111": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2020990194",
+  "sample_item": "rs_00703"
+ },
+ "nap_0112": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2072966570",
+  "sample_item": "rs_02643"
+ },
+ "nap_0113": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2551364541",
+  "sample_item": "rs_02197"
+ },
+ "nap_0114": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W432153430",
+  "sample_item": "rs_03845"
+ },
+ "nap_0115": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2057684471",
+  "sample_item": "rs_03160"
+ },
+ "nap_0116": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W3081995890",
+  "sample_item": "rs_03094"
+ },
+ "nap_0117": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2027957854",
+  "sample_item": "rs_00236"
+ },
+ "nap_0118": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W7167722708",
+  "sample_item": "rs_02344"
+ },
+ "nap_0119": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2093539504",
+  "sample_item": "rs_00729"
+ },
+ "nap_0120": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W4412131477",
+  "sample_item": "rs_03430"
+ },
+ "nap_0121": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W7155506792",
+  "sample_item": "rs_01998"
+ },
+ "nap_0122": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W35391893",
+  "sample_item": "rs_00286"
+ },
+ "nap_0123": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2974279937",
+  "sample_item": "rs_00060"
+ },
+ "nap_0124": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2010750617",
+  "sample_item": "rs_03506"
+ },
+ "nap_0125": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2064882719",
+  "sample_item": "rs_00718"
+ },
+ "nap_0126": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2757115015",
+  "sample_item": "rs_03636"
+ },
+ "nap_0127": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1964895723",
+  "sample_item": "rs_02715"
+ },
+ "nap_0128": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2184210847",
+  "sample_item": "rs_02286"
+ },
+ "nap_0129": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2000531944",
+  "sample_item": "rs_02256"
+ },
+ "nap_0130": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W4281779009",
+  "sample_item": "rs_01176"
+ },
+ "nap_0131": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2165833651",
+  "sample_item": "rs_00433"
+ },
+ "nap_0132": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1990161677",
+  "sample_item": "rs_01185"
+ },
+ "nap_0133": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1537948382",
+  "sample_item": "rs_03038"
+ },
+ "nap_0134": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2032608801",
+  "sample_item": "rs_03543"
+ },
+ "nap_0135": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2003102175",
+  "sample_item": "rs_01610"
+ },
+ "nap_0136": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1994314072",
+  "sample_item": "rs_01457"
+ },
+ "nap_0137": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W3103557671",
+  "sample_item": "rs_02126"
+ },
+ "nap_0138": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2765170517",
+  "sample_item": "rs_02636"
+ },
+ "nap_0139": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4402219624",
+  "sample_item": "rs_03039"
+ },
+ "nap_0140": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4415067143",
+  "sample_item": "rs_00704"
+ },
+ "nap_0141": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2807140848",
+  "sample_item": "rs_00573"
+ },
+ "nap_0142": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2316290330",
+  "sample_item": "rs_01907"
+ },
+ "nap_0143": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1995009561",
+  "sample_item": "rs_00997"
+ },
+ "nap_0144": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2612294373",
+  "sample_item": "rs_01359"
+ },
+ "nap_0145": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W3007303206",
+  "sample_item": "rs_01369"
+ },
+ "nap_0146": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2064565318",
+  "sample_item": "rs_02641"
+ },
+ "nap_0147": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2094802297",
+  "sample_item": "rs_02353"
+ },
+ "nap_0148": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2053511432",
+  "sample_item": "rs_00265"
+ },
+ "nap_0149": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2029058783",
+  "sample_item": "rs_00661"
+ },
+ "nap_0150": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W1991386679",
+  "sample_item": "rs_00281"
+ },
+ "nap_0151": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4406785494",
+  "sample_item": "rs_00211"
+ },
+ "nap_0152": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1987922977",
+  "sample_item": "rs_02204"
+ },
+ "nap_0153": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W3135776222",
+  "sample_item": "rs_01997"
+ },
+ "nap_0154": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2148301575",
+  "sample_item": "rs_00685"
+ },
+ "nap_0155": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2073721588",
+  "sample_item": "rs_02983"
+ },
+ "nap_0156": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2786315243",
+  "sample_item": "rs_02084"
+ },
+ "nap_0157": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2069597766",
+  "sample_item": "rs_00131"
+ },
+ "nap_0158": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W3045995167",
+  "sample_item": "rs_00320"
+ },
+ "nap_0159": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2112349959",
+  "sample_item": "rs_00491"
+ },
+ "nap_0160": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2120575595",
+  "sample_item": "rs_01354"
+ },
+ "nap_0161": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2771681036",
+  "sample_item": "rs_02791"
+ },
+ "nap_0162": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2552845221",
+  "sample_item": "rs_01210"
+ },
+ "nap_0163": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2159007872",
+  "sample_item": "rs_01379"
+ },
+ "nap_0164": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2792376073",
+  "sample_item": "rs_03567"
+ },
+ "nap_0165": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4246105708",
+  "sample_item": "rs_01007"
+ },
+ "nap_0166": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W3021130563",
+  "sample_item": "rs_02079"
+ },
+ "nap_0167": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4405782072",
+  "sample_item": "rs_03862"
+ },
+ "nap_0168": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2014828324",
+  "sample_item": "rs_02752"
+ },
+ "nap_0169": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2161294990",
+  "sample_item": "rs_00504"
+ },
+ "nap_0170": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1978207816",
+  "sample_item": "rs_00413"
+ },
+ "nap_0171": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2332490375",
+  "sample_item": "rs_01144"
+ },
+ "nap_0172": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2036136931",
+  "sample_item": "rs_00325"
+ },
+ "nap_0173": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1494598240",
+  "sample_item": "rs_00987"
+ },
+ "nap_0174": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2001286466",
+  "sample_item": "rs_00128"
+ },
+ "nap_0175": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W9549833",
+  "sample_item": "rs_02106"
+ },
+ "nap_0176": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2921446845",
+  "sample_item": "rs_02426"
+ },
+ "nap_0177": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W234000537",
+  "sample_item": "rs_03684"
+ },
+ "nap_0178": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1981528386",
+  "sample_item": "rs_00169"
+ },
+ "nap_0179": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2306988791",
+  "sample_item": "rs_01643"
+ },
+ "nap_0180": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2327850427",
+  "sample_item": "rs_02238"
+ },
+ "nap_0181": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2598367062",
+  "sample_item": "rs_01670"
+ },
+ "nap_0182": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1965998476",
+  "sample_item": "rs_02294"
+ },
+ "nap_0183": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2119472617",
+  "sample_item": "rs_02261"
+ },
+ "nap_0184": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2037758626",
+  "sample_item": "rs_02578"
+ },
+ "nap_0185": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W4388933886",
+  "sample_item": "rs_02447"
+ },
+ "nap_0186": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2006365810",
+  "sample_item": "rs_02517"
+ },
+ "nap_0187": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W3092692167",
+  "sample_item": "rs_02618"
+ },
+ "nap_0188": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2032306276",
+  "sample_item": "rs_00438"
+ },
+ "nap_0189": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W4387250993",
+  "sample_item": "rs_02480"
+ },
+ "nap_0190": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2092324773",
+  "sample_item": "rs_00917"
+ },
+ "nap_0191": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2028764494",
+  "sample_item": "rs_03564"
+ },
+ "nap_0192": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1605285178",
+  "sample_item": "rs_00679"
+ },
+ "nap_0193": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2046293783",
+  "sample_item": "rs_03034"
+ },
+ "nap_0194": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W1983067144",
+  "sample_item": "rs_02152"
+ },
+ "nap_0195": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2765437649",
+  "sample_item": "rs_00840"
+ },
+ "nap_0196": {
+  "stratum": "targeted",
+  "work_id": "https://openalex.org/W2883549973",
+  "sample_item": "rs_03073"
+ },
+ "nap_0197": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2057387054",
+  "sample_item": "rs_03197"
+ },
+ "nap_0198": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2015920865",
+  "sample_item": "rs_03603"
+ },
+ "nap_0199": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2164663845",
+  "sample_item": "rs_02970"
+ },
+ "nap_0200": {
+  "stratum": "uniform",
+  "work_id": "https://openalex.org/W2950255579",
+  "sample_item": "rs_03236"
+ }
+}

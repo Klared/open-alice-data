@@ -138,6 +138,43 @@ Papers found exclusively in Swepub have no corresponding OpenAlex record, theref
 
 **Scope decision.** 96% of the 15,138 admitted works carry no Nordic or Baltic country: they are the researchers' work abroad or earlier. The route therefore admits only works with at least one Nordic or Baltic authorship country (`require_nordic_country` in `corpus/config/swe_admission.json`), which leaves 622 works.
 
+### 3.6 Photonics and nanofabrication
+
+The corpus also covers two neighbouring fields, for the same eight countries and the same years (1950–2026). They live in one combined file, `corpus/data/nordic_fields_works.jsonl`, with one row per paper and a `fields` list that says which of the three fields it belongs to. The quantum papers in that file are identical to the quantum corpus. The map does not use this file yet.
+
+**Definitions.** The labels CORE, PERIPHERAL and NOT work as in Section 2, with a rubric per field (`pipeline/field_rubrics.py`). A paper is CORE for *photonics* when generating, guiding, manipulating or detecting light is its subject. Light here means ultraviolet, visible and infrared radiation, and terahertz waves made or handled by optical means. X-ray optics and sources therefore fall outside the field, as do radio, microwave and terahertz wireless links. A laser or microscope used as a tool does not count either. A paper is CORE for *nanofabrication* when the fabrication process itself is its subject. Studying a device that happens to be nanofabricated does not count.
+
+**One deliberate difference from quantum.** For quantum, a topic or keyword match can admit a paper without a further check (Section 3.1). Here topics and keywords only *find* candidates: 54 topics and 486 keywords for photonics, 26 topics and 52 keywords for nanofabrication. Every candidate with a usable abstract is then judged individually, as in the rescue pass: a classifier trained on 4,000 papers labelled by Eikos decides the clear cases, and Eikos decides all the uncertain ones. The classifier counts a paper as CORE only when Eikos gives that label a probability of at least 0.7 (photonics) or 0.6 (nanofabrication), values chosen on the pilots described below. Papers without a usable abstract are admitted only when their main topic is an explicit field topic and their title contains a field term.
+
+| | Photonics | Nanofabrication |
+| --- | ---: | ---: |
+| Candidates | 115,928 | 68,083 |
+| Judged from title and abstract | 90,235 | 45,741 |
+| Admitted by the classifier | 30,327 | 6,817 |
+| Admitted by Eikos | 4,170 | 1,605 |
+| Admitted on topic and title | 1,194 | 145 |
+| **Admitted in total** | **35,691** | **8,567** |
+
+**Quality.** Haiku labelled 400 papers per field without knowing how they had been treated.
+
+| Route | Photonics, CORE (95% interval) | Nanofabrication, CORE (95% interval) |
+| --- | ---: | ---: |
+| Classifier | 96% (90–98%) | 81% (72–87%) |
+| Eikos | 80% (70–88%) | 84% (73–91%) |
+| Topic and title | 98% (93–99%) | 98% (93–99%) |
+
+The topic-and-title figure is weaker evidence than the others: those papers have no abstract, so Haiku judged them from the same title that admitted them.
+
+Weighted by route size, about 94% of the photonics papers and 82% of the nanofabrication papers are CORE. The Eikos route first reached only 78% and 75%, below the 80% target, so its minimum probability was raised from 0.7 to 0.8 for photonics and from 0.6 to 0.7 for nanofabrication. Those values were chosen on the same sample, so the Eikos figures are slightly optimistic. For photonics the stricter value changes little: the 2,426 papers it removes were themselves about 72% CORE. Judging by the rejected papers in the sample (129 for photonics, 133 for nanofabrication), the selection finds about 80% of the photonics papers it could judge and 72% of the nanofabrication papers. Those estimates are uncertain: the shares could be as low as roughly 69% and 52%.
+
+**A different version of Eikos.** These labels come from the full-precision model on an NVIDIA GPU, while the quantum labels come from a 4-bit version on an Intel GPU. Our code gives the same labels as the model authors' own reader on all 60 papers compared, so the difference lies in the exported version or its runtime; which of the two was not tested. On the 500 audit papers of Section 5 the two agree on 86.8%, and the full-precision model calls more papers CORE (197 against 156). The two sets of labels are therefore stored separately, and the thresholds of one do not carry over to the other. The full-precision model agrees with Haiku on 81.5% of a 200-paper photonics pilot (Cohen's kappa 0.68) and 75.5% of a nanofabrication pilot (kappa 0.63).
+
+**A broader score.** Each new-field paper also carries `p_related`, the classifier's estimate that the paper is CORE *or* PERIPHERAL. It never admits a paper. The files `photonics_decisions.jsonl` and `nanofabrication_decisions.jsonl` hold both scores for every judged candidate, so a wider selection can be made later without labelling again.
+
+**Known gaps.** About 21,000 photonics and 20,000 nanofabrication candidates have no usable abstract and are left out, which affects older papers most: 49% of the nanofabrication candidates from the 1990s have an abstract, against 86% of those from the 2020s. Only papers in English, Swedish or with no stated language are kept. The SweMetrics and Swepub search (Section 3.3) has not been run for these fields.
+
+**Reproducibility.** Retraining the classifier on the same data gives the same scores only with the same number of CPU threads. With 4 threads instead of 20, it admitted 6,664 nanofabrication papers instead of 6,817.
+
 ## 4. Why two builds differ
 
 OpenAlex continuously expands its database with new publications and updates its algorithms for topic and keyword classification. Consequently, rebuilding the corpus using the same selection criteria does not necessarily yield the same set of papers. The previously deployed corpus (78,769 papers) and the current corpus (83,732 papers) share 46,515 papers.
