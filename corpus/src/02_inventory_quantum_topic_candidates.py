@@ -9,11 +9,13 @@ import os
 import re
 import unicodedata
 
-SNAPSHOT = "data/openalex_topics_snapshot.jsonl"
-SNAPSHOT_MANIFEST = "data/openalex_topics_snapshot_manifest.json"
-CONFIG = "config/sweden_quantum_discovery_terms.json"
-OUTPUT = "data/sweden_quantum_topic_candidates.csv"
-MANIFEST = "data/sweden_quantum_topic_candidates_manifest.json"
+from utils.field_profile import SNAPSHOT_STEM, config_path, data_path
+
+SNAPSHOT = f"{SNAPSHOT_STEM}.jsonl"
+SNAPSHOT_MANIFEST = f"{SNAPSHOT_STEM}_manifest.json"
+CONFIG = config_path("discovery_terms")
+OUTPUT = data_path("topic_candidates.csv")
+MANIFEST = data_path("topic_candidates_manifest.json")
 
 CSV_FIELDS = (
     "topic_id",
@@ -76,6 +78,14 @@ def validate_config(config):
     if len(normalized_terms) != len(set(normalized_terms)):
         raise ValueError("Discovery terms must be unique after normalization")
 
+    name_only = config.get("name_only_terms") or []
+    if not set(name_only) <= set(all_terms):
+        raise ValueError("name_only_terms must be a subset of the discovery terms")
+
+    dropped = config.get("dropped_topic_ids") or {}
+    if not all(re.fullmatch(r"T\d+", t) and reason for t, reason in dropped.items()):
+        raise ValueError("dropped_topic_ids must map topic ids to a reason")
+
     policy = config.get("taxonomy_policy") or {}
     required = {"eligible_domains", "conditional_domains", "blocked_domains"}
     if set(policy) != required:
@@ -106,12 +116,16 @@ def topic_matches(topic, config):
     keywords = topic_keyword_names(topic)
     name_matches = collections.defaultdict(set)
     keyword_matches = collections.defaultdict(set)
+    # Generic words such as "laser" count in a topic's name, not in its keywords.
+    name_only = set(config.get("name_only_terms") or [])
 
     for strength, terms in config["term_groups"].items():
         for term in terms:
             if contains_term(name, term):
                 name_matches[strength].add(term)
-            if any(contains_term(keyword, term) for keyword in keywords):
+            if term not in name_only and any(
+                contains_term(keyword, term) for keyword in keywords
+            ):
                 keyword_matches[strength].add(term)
 
     return name_matches, keyword_matches
@@ -136,6 +150,9 @@ def candidate_row(topic, config):
         return None
 
     gate, reason = taxonomy_gate(topic, config)
+    dropped = (config.get("dropped_topic_ids") or {}).get(short_id(topic.get("id")))
+    if dropped:
+        gate, reason = "blocked", f"dropped after review: {dropped}"
     strengths = sorted(set(name_matches) | set(keyword_matches))
     name_terms = sorted({term for terms in name_matches.values() for term in terms})
     keyword_terms = sorted(
