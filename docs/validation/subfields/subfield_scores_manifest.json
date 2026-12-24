@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "score": "cosine similarity between paper vector and subfield prototype; not a probability; no threshold",
+  "encoder": {
+    "model": "BAAI/bge-large-en-v1.5",
+    "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09"
+  },
+  "prototype_version": "1.0.0",
+  "config": {
+    "file": "subfield_prototypes.json",
+    "sha256": "895a21a72f405ea4465413d4346535abd788e19958555428195a0f7543074100"
+  },
+  "input": {
+    "file": "sample.jsonl",
+    "sha256": "13cf9a7adcb133557234c2174687b73bc8d6e9a6b9bcf132a0d0ec5b9775e530",
+    "default_field": null
+  },
+  "text_recipe": "title + sep token + abstract",
+  "max_length": 512,
+  "pooling": "CLS token",
+  "normalization": "L2 per vector; prototype = renormalized mean of the normalized anchor vectors",
+  "device": "cpu",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "numpy": "2.5.3"
+  },
+  "caches": [],
+  "vectors": {
+    "from_cache": 0,
+    "encoded": 17,
+    "cache_rejected": {},
+    "parity_min_cosine": null
+  },
+  "counts": {
+    "works": 17,
+    "status": {
+      "scored": 17
+    },
+    "title_only": 2
+  },
+  "outputs": {
+    "subfield_scores.jsonl": "d32716ba358b6e0183814075202ceb51741d2901d264e1fe62a0d992134ad189",
+    "subfield_prototypes.npy": "aaa9b85c1e6d62dd5af4e7a9cbad16e23d4286752813cbb6b026296d0766faa2",
+    "subfield_prototype_ids.json": "9732de473279b003d9fab0fdf22b4382f8d338d4c7b35c204ba3c6c68a1a938b"
+  },
+  "prototype_order": [
+    "photonics.communication",
+    "photonics.imaging",
+    "photonics.sensing_metrology",
+    "photonics.materials_processing",
+    "nanofabrication.deposition_growth",
+    "nanofabrication.patterning_transfer",
+    "nanofabrication.characterization_metrology",
+    "nanofabrication.integration_packaging"
+  ]
+}

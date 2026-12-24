@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "prototype_version": "1.0.0",
+  "note": "Working OpenAlice categories for inspecting papers, not a standard scientific taxonomy. They overlap on purpose. Scores never decide whether a paper is admitted to a field. A subfield's prototype is built from its anchors only; name and definition are documentation. Raise prototype_version when anchors, IDs or the encoder change.",
+  "encoder": {
+    "model": "BAAI/bge-large-en-v1.5",
+    "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09"
+  },
+  "fields": {
+    "photonics": [
+      {
+        "id": "photonics.communication",
+        "name": "Communication",
+        "definition": "Using light to carry information: fibre networks, optical interconnects and free-space links.",
+        "anchors": [
+          "Optical communication: transmitting information with light over optical fibre, on-chip and board-level waveguides, or free space.",
+          "Fibre networks and transmission systems: wavelength and space division multiplexing, coherent modulation formats, passive optical access networks, optical amplification and signal processing.",
+          "Optical interconnects and transceivers for data centres and computing: silicon photonic modulators, high-speed lasers and photodetectors.",
+          "Free-space optical links: laser communication through the atmosphere or between satellites, visible light communication."
+        ]
+      },
+      {
+        "id": "photonics.imaging",
+        "name": "Imaging",
+        "definition": "Forming images with light: microscopy, optical tomography and computational imaging.",
+        "anchors": [
+          "Optical imaging: forming pictures of objects, tissues and materials with light.",
+          "Optical microscopy: fluorescence, confocal, multiphoton, near-field and super-resolution microscopes and their contrast mechanisms.",
+          "Optical tomography and biomedical imaging: optical coherence tomography, diffuse optical tomography, photoacoustic imaging.",
+          "Computational imaging: image reconstruction from optical measurements, digital holography, phase retrieval, single-pixel and lensless imaging."
+        ]
+      },
+      {
+        "id": "photonics.sensing_metrology",
+        "name": "Sensing & Metrology",
+        "definition": "Measuring quantities with light: interferometry, spectroscopy and fibre sensors.",
+        "anchors": [
+          "Optical sensing and metrology: using light to detect and precisely measure physical, chemical and biological quantities.",
+          "Interferometry: measuring displacement, phase, refractive index and surface shape from optical interference.",
+          "Optical spectroscopy: identifying and quantifying substances from their absorption, emission or Raman spectra, frequency combs.",
+          "Fibre and waveguide sensors: fibre Bragg gratings, distributed temperature and strain sensing, plasmonic and resonant biosensors."
+        ]
+      },
+      {
+        "id": "photonics.materials_processing",
+        "name": "Materials Processing",
+        "definition": "Using light to shape or modify materials: laser machining, photopolymerization and laser annealing.",
+        "anchors": [
+          "Laser materials processing: using light to remove, join, structure or modify materials.",
+          "Laser machining: ablation, cutting, drilling, welding and surface texturing with continuous or ultrashort laser pulses, direct laser writing.",
+          "Photopolymerization and light-based additive manufacturing: curing resins with light, two-photon polymerization, stereolithography.",
+          "Laser annealing and laser-induced material change: crystallization, dopant activation, sintering and refractive index modification."
+        ]
+      }
+    ],
+    "nanofabrication": [
+      {
+        "id": "nanofabrication.deposition_growth",
+        "name": "Deposition & Growth",
+        "definition": "Adding material: thin films, atomic layer deposition and epitaxy.",
+        "anchors": [
+          "Deposition and growth: processes that add material to build thin films and nanostructures.",
+          "Thin film deposition by sputtering, evaporation, chemical vapour deposition and solution methods, and how process conditions set film properties.",
+          "Atomic layer deposition: precursors, surface reactions, growth per cycle, conformal coating and area-selective deposition.",
+          "Epitaxy and crystal growth: molecular beam epitaxy, metalorganic vapour phase epitaxy, heteroepitaxial layers and nanowire growth."
+        ]
+      },
+      {
+        "id": "nanofabrication.patterning_transfer",
+        "name": "Patterning & Pattern Transfer",
+        "definition": "Defining patterns and transferring them into a material: lithography and etching.",
+        "anchors": [
+          "Patterning and pattern transfer: defining small features by lithography and transferring them into materials by etching or lift-off.",
+          "Lithography: electron beam lithography, nanoimprint lithography, optical and extreme ultraviolet lithography, proximity effects and overlay.",
+          "Resists: chemistry, exposure, development, resolution and line edge roughness of lithographic resists and underlayers.",
+          "Etching: plasma and reactive ion etching, wet chemical etching, atomic layer etching, etch selectivity and anisotropy."
+        ]
+      },
+      {
+        "id": "nanofabrication.characterization_metrology",
+        "name": "Characterization & Metrology",
+        "definition": "Measuring what was fabricated: thin film metrology, defect inspection and surface analysis.",
+        "anchors": [
+          "Characterization and metrology for fabrication: measuring the dimensions, composition, structure and quality of films and patterned structures.",
+          "Thin film metrology: ellipsometry, reflectometry, X-ray reflectivity and measurement of film thickness and uniformity.",
+          "Defect inspection and process control: detecting particles, pattern defects and critical dimension errors on wafers.",
+          "Surface and interface analysis: photoelectron spectroscopy, secondary ion mass spectrometry, scanning probe and electron microscopy."
+        ]
+      },
+      {
+        "id": "nanofabrication.integration_packaging",
+        "name": "Integration & Packaging",
+        "definition": "Combining and protecting fabricated parts: wafer bonding, chip integration and encapsulation.",
+        "anchors": [
+          "Integration and packaging: assembling fabricated layers, chips and materials into working systems and protecting them.",
+          "Wafer bonding and layer transfer: direct, adhesive and metal bonding of wafers, transfer of thin layers to new substrates.",
+          "Chip integration: heterogeneous and three-dimensional integration, through-silicon vias, flip-chip assembly and interconnection to electronic circuits.",
+          "Encapsulation and packaging: sealing, passivation, hermetic packages and reliability of packaged devices."
+        ]
+      }
+    ]
+  }
+}

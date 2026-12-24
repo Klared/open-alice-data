@@ -175,6 +175,21 @@ Weighted by route size, about 94% of the photonics papers and 82% of the nanofab
 
 **Reproducibility.** Retraining the classifier on the same data gives the same scores only with the same number of CPU threads. With 4 threads instead of 20, it admitted 6,664 nanofabrication papers instead of 6,817.
 
+### 3.7 Subfield scores, for inspection
+
+Photonics and nanofabrication papers can also be scored against a few subfields. These are working OpenAlice categories, not a standard scientific taxonomy, and they are expected to overlap. The scores are only for looking at the data: they never admit or remove a paper, and no other step reads them.
+
+| Field | Subfields |
+| --- | --- |
+| Photonics | Communication; Imaging; Sensing & Metrology; Materials Processing |
+| Nanofabrication | Deposition & Growth; Patterning & Pattern Transfer (lithography and etching); Characterization & Metrology; Integration & Packaging |
+
+**Method.** `corpus/config/subfield_prototypes.json` gives each subfield a stable ID, a definition and a few anchor sentences. The anchors and the papers (title and abstract) are embedded with the same model as elsewhere (bge-large-en-v1.5, at a pinned revision). A subfield's prototype is the average of its anchor vectors, and a paper's score is the cosine similarity between its vector and that prototype. Each score is computed on its own. It is not a probability, there is no threshold and no top label.
+
+**Running it.** `make subfields` reads `corpus/data/nordic_fields_works.jsonl` and writes scores, prototypes and a manifest to `corpus/data/subfields/`. It runs without a GPU, though a whole corpus takes much longer on a CPU. Vectors that `make field-embed` already stored can be reused with `SUBFIELD_ARGS="--cache VECTORS IDS WORKS"` (absolute paths; once per field). A stored vector is used only if the paper's text in `WORKS` equals its current text, and a sample is embedded again as a check; a `WORKS` file rewritten after the vectors were made can still go unnoticed. A paper with no title and abstract, or no photonics or nanofabrication field, gets a status and no scores, and a title-only paper is marked as such. Tests: `python -m unittest discover -s pipeline/tests`.
+
+**What a small run shows.** `docs/validation/subfields/` holds 17 real papers picked by hand from the Section 3.6 samples, whose abstracts are cut at 1,400 characters, with their scores. Most land highest where one would expect, and several score high on two subfields. The values sit close together (about 0.55 to 0.80), so only differences of some size mean much, and scores of different subfields are not on a common calibrated scale. A paper on surface spectroscopy of an on-surface reaction scores higher for Deposition & Growth than for Characterization & Metrology. No accuracy has been measured.
+
 ## 4. Why two builds differ
 
 OpenAlex continuously expands its database with new publications and updates its algorithms for topic and keyword classification. Consequently, rebuilding the corpus using the same selection criteria does not necessarily yield the same set of papers. The previously deployed corpus (78,769 papers) and the current corpus (83,732 papers) share 46,515 papers.

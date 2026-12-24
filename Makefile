@@ -16,7 +16,7 @@ P            = cd pipeline &&
 EPO_FLAGS    = $(if $(filter full,$(PATENTS)),,$(if $(filter cache,$(PATENTS)),--skip-fetch,--skip-patents))
 
 .PHONY: help setup setup-openvino setup-dedup dedup rescue rescue-pool rescue-embed rescue-sample rescue-label rescue-train rescue-band rescue-apply \
-        field-check field-corpus field field-pool field-embed field-sample field-label field-train field-band fields-integrate \
+        field-check field-corpus field field-pool field-embed field-sample field-label field-train field-band fields-integrate subfields \
         corpus split authors patents people merge concat taxonomy embed embed-npu work-umap domains author-facts \
         paper-counts shares hindex patch-patents links collab stage publish all
 help:
@@ -26,6 +26,8 @@ help:
 	@echo "  setup-dedup     create dedup/.venv (splink 4.x)"
 	@echo "Corpus"
 	@echo "  corpus          OpenAlex corpus steps 01-05 (API, slow; skip if you already have the corpus)"
+	@echo "Subfields (inspection only)"
+	@echo "  subfields       cosine of each paper to the subfield prototypes (SUBFIELD_IN, SUBFIELD_OUT, SUBFIELD_ARGS)"
 	@echo "Rescue pass (OpenVINO only: Intel NPU/iGPU; KNOWN GAP, no CUDA/ROCm path yet)"
 	@echo "  rescue          all rescue-* steps in order (~2 h)"
 	@echo "  rescue-pool     R1  select rule-excluded candidates to re-screen"
@@ -206,6 +208,13 @@ field-band: field-check
 
 fields-integrate:
 	$(P) $(PY) fields_integrate.py
+
+# Subfield scores, for inspection only (docs/METHODOLOGY.md, section 3.7). Needs the pinned encoder in the Hugging Face cache.
+SUBFIELD_IN  ?= corpus/data/nordic_fields_works.jsonl
+SUBFIELD_OUT ?= corpus/data/subfields
+SUBFIELD_ARGS ?=
+subfields:
+	$(P) HF_HUB_OFFLINE=1 $(PY) -u score_subfields.py --input $(abspath $(SUBFIELD_IN)) --out-dir $(abspath $(SUBFIELD_OUT)) $(SUBFIELD_ARGS)
 
 # ---- SweMetrics enrichment (docs/METHODOLOGY.md, section 3.3): a broader candidate pool from the
 # OpenAlex mirror and Swepub in the SweMetrics DuckDB, gated by the same embedding classifier as the rescue pass.
