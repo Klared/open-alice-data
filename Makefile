@@ -16,6 +16,7 @@ P            = cd pipeline &&
 EPO_FLAGS    = $(if $(filter full,$(PATENTS)),,$(if $(filter cache,$(PATENTS)),--skip-fetch,--skip-patents))
 
 .PHONY: help setup setup-openvino setup-dedup dedup rescue rescue-pool rescue-embed rescue-sample rescue-label rescue-train rescue-band rescue-apply \
+        field-check field-corpus field field-pool field-embed field-sample field-label field-train field-band fields-integrate subfields \
         corpus split authors patents people merge concat taxonomy embed embed-npu work-umap domains author-facts \
         paper-counts shares hindex patch-patents links collab stage publish all
 help:
@@ -25,6 +26,8 @@ help:
 	@echo "  setup-dedup     create dedup/.venv (splink 4.x)"
 	@echo "Corpus"
 	@echo "  corpus          OpenAlex corpus steps 01-05 (API, slow; skip if you already have the corpus)"
+	@echo "Subfields (inspection only)"
+	@echo "  subfields       cosine of each paper to the subfield prototypes (SUBFIELD_IN, SUBFIELD_OUT, SUBFIELD_ARGS)"
 	@echo "Rescue pass (OpenVINO only: Intel NPU/iGPU; KNOWN GAP, no CUDA/ROCm path yet)"
 	@echo "  rescue          all rescue-* steps in order (~2 h)"
 	@echo "  rescue-pool     R1  select rule-excluded candidates to re-screen"
@@ -165,6 +168,53 @@ rescue-band:    # R4a: Eikos adjudicates the uncertain band
 
 rescue-apply:   # R4b: write corpus/data/sweden_quantum_works_with_rescue.jsonl (+ manifest)
 	$(P) $(PY) rescue_apply.py
+
+# ---- Photonics and nanofabrication (docs/METHODOLOGY.md, section 3.6). Quantum files are only read, never rewritten.
+#   make field-corpus FIELD=photonics   candidates (needs OPENALEX_API_KEY in corpus/.env)
+#   make field FIELD=photonics          judge each one from its title and abstract (needs an NVIDIA GPU and EIKOS_DIR)
+#   make fields-integrate               one tagged corpus file
+FIELD      ?= photonics
+FIELD_DATA  = ../corpus/data/$(FIELD)
+FIELD_LABEL = $(PY) -u label_with_eikos.py --device cuda --field $(FIELD)
+
+field-check:
+	@case "$(FIELD)" in photonics|nanofabrication) ;; *) echo "FIELD must be photonics or nanofabrication"; exit 1;; esac
+
+field-corpus: field-check   # both fields share one topic snapshot; delete corpus/data/nordic_topics_snapshot* to refresh it
+	cd corpus && export FIELD=$(FIELD) && \
+	  { [ -s data/nordic_topics_snapshot.jsonl ] || $(PY) src/01_snapshot_openalex_topics.py; } && \
+	  $(PY) src/02_inventory_quantum_topic_candidates.py && \
+	  $(PY) src/03_download_sweden_quantum_candidates.py
+
+field: field-pool field-embed field-sample field-label field-train field-band
+
+field-pool: field-check
+	$(P) $(PY) field_pool.py --field $(FIELD)
+
+field-embed: field-check
+	$(P) $(PY) -u embed_full_corpus.py --works $(FIELD_DATA)_pool.jsonl --target-emb $(FIELD_DATA)_pool_bge.npy --target-ids $(FIELD_DATA)_pool_bge_ids.json
+
+field-sample: field-check
+	$(P) $(PY) rescue_sample.py --field $(FIELD) --pool $(FIELD_DATA)_pool.jsonl --out $(FIELD_DATA)_label_sample.jsonl
+
+field-label: field-check
+	$(P) $(FIELD_LABEL) --in $(FIELD_DATA)_label_sample.jsonl --out $(FIELD_DATA)_label_sample_eikos.json
+
+field-train: field-check   # no cap: Eikos judges the whole uncertain band
+	$(P) $(PY) rescue_train.py --field $(FIELD) --prefix $(FIELD) --band-cap 1000000
+
+field-band: field-check
+	$(P) $(FIELD_LABEL) --in $(FIELD_DATA)_band.jsonl --out $(FIELD_DATA)_band_eikos.json
+
+fields-integrate:
+	$(P) $(PY) fields_integrate.py
+
+# Subfield scores, for inspection only (docs/METHODOLOGY.md, section 3.7). Needs the pinned encoder in the Hugging Face cache.
+SUBFIELD_IN  ?= corpus/data/nordic_fields_works.jsonl
+SUBFIELD_OUT ?= corpus/data/subfields
+SUBFIELD_ARGS ?=
+subfields:
+	$(P) HF_HUB_OFFLINE=1 $(PY) -u score_subfields.py --input $(abspath $(SUBFIELD_IN)) --out-dir $(abspath $(SUBFIELD_OUT)) $(SUBFIELD_ARGS)
 
 # ---- SweMetrics enrichment (docs/METHODOLOGY.md, section 3.3): a broader candidate pool from the
 # OpenAlex mirror and Swepub in the SweMetrics DuckDB, gated by the same embedding classifier as the rescue pass.

@@ -26,27 +26,15 @@ Usage:  python rescue_sample.py
 import argparse
 import json
 import random
-import re
 from pathlib import Path
+
+from field_rubrics import FIELDS, TARGET_LEXICONS
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "corpus" / "data"
 N_UNIFORM = 2000
 N_TARGETED = 2000
 SEED = 20261008
-
-# Quantum-adjacent vocabulary that does not rely on the literal word "quantum" (the rule-based
-# filter already looked for that). Sampling aid only; see the module docstring.
-TARGET_LEXICON = re.compile(
-    r"josephson|superconduct|superfluid|bose[- ]einstein|condensat|squeez|single[- ]photon|"
-    r"photon(?:ic)? (?:pair|entangl|correl)|cooper pair|majorana|anyon|rydberg|cold atom|ultracold|"
-    r"laser cooling|optical lattice|spin (?:chain|liquid|ice|wave)|tunnel(?:l)?ing|hamiltonian|"
-    r"topological (?:insulator|phase|order)|two-level|coherent control|rabi|ion trap|trapped ion|"
-    r"nitrogen[- ]vacancy|fermi gas|bosonic|fermionic|dirac|weyl|casimir|zeeman|lamb shift|"
-    r"parametric down|fock|bell inequalit|schr.dinger|many-body|mesoscopic|nanowire|"
-    r"vortex|vortices|magnon|polariton|exciton",
-    re.IGNORECASE,
-)
 
 
 def main():
@@ -55,6 +43,7 @@ def main():
     ap.add_argument("--out", type=Path, default=DATA / "rescue_label_sample.jsonl")
     ap.add_argument("--uniform", type=int, default=N_UNIFORM)
     ap.add_argument("--targeted", type=int, default=N_TARGETED)
+    ap.add_argument("--field", choices=FIELDS, default="quantum", help="whose sampling vocabulary to use")
     ap.add_argument("--redraw", action="store_true", help="draw a new sample even if the output file exists")
     args = ap.parse_args()
 
@@ -63,12 +52,13 @@ def main():
         print(f"keeping the existing sample {args.out} ({kept} items, frozen); use --redraw to draw a new one")
         return
 
+    lexicon = TARGET_LEXICONS[args.field]
     pool = [json.loads(line) for line in open(args.pool, encoding="utf-8")]
     rnd = random.Random(SEED)
     uniform_idx = set(rnd.sample(range(len(pool)), min(args.uniform, len(pool))))
     candidates = [
         i for i, w in enumerate(pool)
-        if i not in uniform_idx and TARGET_LEXICON.search(f"{w['display_name']} {w['abstract']}")
+        if i not in uniform_idx and lexicon.search(f"{w['display_name']} {w['abstract']}")
     ]
     targeted_idx = set(rnd.sample(candidates, min(args.targeted, len(candidates))))
     print(f"pool {len(pool)} | lexicon matches outside the uniform draw: {len(candidates)} "

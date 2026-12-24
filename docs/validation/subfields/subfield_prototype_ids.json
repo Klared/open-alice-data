@@ -1,0 +1,10 @@
+[
+  "photonics.communication",
+  "photonics.imaging",
+  "photonics.sensing_metrology",
+  "photonics.materials_processing",
+  "nanofabrication.deposition_growth",
+  "nanofabrication.patterning_transfer",
+  "nanofabrication.characterization_metrology",
+  "nanofabrication.integration_packaging"
+]
