@@ -16,7 +16,7 @@ P            = cd pipeline &&
 EPO_FLAGS    = $(if $(filter full,$(PATENTS)),,$(if $(filter cache,$(PATENTS)),--skip-fetch,--skip-patents))
 
 .PHONY: help setup setup-openvino setup-dedup dedup rescue rescue-pool rescue-embed rescue-sample rescue-label rescue-train rescue-band rescue-apply \
-        field-check field-corpus field field-pool field-embed field-sample field-label field-train field-band fields-integrate subfields shards \
+        field-check field-corpus field field-pool field-embed field-sample field-label field-train field-band fields-integrate subfields subfield-cutoffs shards \
         corpus split authors patents people merge concat taxonomy embed embed-npu work-umap domains author-facts \
         paper-counts shares hindex patch-patents links collab stage publish all
 help:
@@ -219,9 +219,14 @@ SUBFIELD_DEVICE ?=   # GPU or NPU: OpenVINO, in .venv-openvino, under the MEM_CA
 subfields:
 	$(P) HF_HUB_OFFLINE=1 $(if $(SUBFIELD_DEVICE),$(NPU_CAPPED),$(PY) -u) score_subfields.py $(if $(SUBFIELD_DEVICE),--device $(strip $(SUBFIELD_DEVICE))) --input $(abspath $(SUBFIELD_IN)) --out-dir $(abspath $(SUBFIELD_OUT)) $(SUBFIELD_ARGS)
 
+# The provisional cutoffs that turn scores into subfields; rerun after changing the prototypes.
+SUBFIELD_TEXTS ?= $(SUBFIELD_IN)   # files with the whole text of the tagged papers: the corpus and the candidate pools
+subfield-cutoffs:
+	$(P) HF_HUB_OFFLINE=1 $(if $(SUBFIELD_DEVICE),$(NPU_CAPPED),$(PY) -u) build_subfield_cutoffs.py --texts $(abspath $(SUBFIELD_TEXTS)) $(if $(SUBFIELD_DEVICE),--device $(strip $(SUBFIELD_DEVICE)))
+
 # Fields, subfields and paper counts for the app (docs/METHODOLOGY.md, section 3.8). Standard library only, so no .venv is needed.
 SHARD_WORKS  ?=   # nordic_fields_works.jsonl; empty: definitions only
-SHARD_SCORES ?=   # output folder of `make subfields`: checked against the config and corpus, not exported
+SHARD_SCORES ?=   # output folder of `make subfields`: adds counts per subfield, never the scores
 SHARD_PEOPLE ?=   # people_viz.json: merged authors count once
 shards:
 	python3 pipeline/export_shards.py --out $(STAGE_DIR)/shards/manifest.json $(if $(strip $(SHARD_WORKS)),--works $(strip $(SHARD_WORKS))) \

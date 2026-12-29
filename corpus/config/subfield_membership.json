@@ -1,0 +1,91 @@
+{
+  "policy": "tag-rate-cutoff",
+  "version": "1.0.0",
+  "provisional": true,
+  "rule": "A paper with an abstract belongs to every subfield of its fields whose cutoff its score reaches: none, one or several. Papers with only a title are scored but not assigned.",
+  "note": "Scores are not probabilities. The tags come from one language model. Written by pipeline/build_subfield_cutoffs.py; test counts are a check and set nothing.",
+  "prototype_version": "2.0.0",
+  "vectors_sha256": "0166f260c7535c23a03793599b3b567b4b0e9b9edd7ae4e16c33c96f950b3875",
+  "subfields": {
+    "photonics.communication": {
+      "cutoff": 0.3628,
+      "tuning_tagged": 19,
+      "test": {
+        "papers": 162,
+        "tagged": 19,
+        "admitted": 24,
+        "both": 18
+      }
+    },
+    "photonics.imaging": {
+      "cutoff": 0.3683,
+      "tuning_tagged": 6,
+      "test": {
+        "papers": 162,
+        "tagged": 12,
+        "admitted": 7,
+        "both": 5
+      }
+    },
+    "photonics.sensing_metrology": {
+      "cutoff": 0.3659,
+      "tuning_tagged": 29,
+      "test": {
+        "papers": 162,
+        "tagged": 27,
+        "admitted": 24,
+        "both": 18
+      }
+    },
+    "photonics.materials_processing": {
+      "cutoff": 0.3735,
+      "tuning_tagged": 5,
+      "test": {
+        "papers": 162,
+        "tagged": 7,
+        "admitted": 3,
+        "both": 2
+      }
+    },
+    "nanofabrication.deposition_growth": {
+      "cutoff": 0.3205,
+      "tuning_tagged": 84,
+      "test": {
+        "papers": 68,
+        "tagged": 38,
+        "admitted": 39,
+        "both": 35
+      }
+    },
+    "nanofabrication.patterning_transfer": {
+      "cutoff": 0.3319,
+      "tuning_tagged": 70,
+      "test": {
+        "papers": 68,
+        "tagged": 25,
+        "admitted": 28,
+        "both": 25
+      }
+    },
+    "nanofabrication.characterization_metrology": {
+      "cutoff": 0.3162,
+      "tuning_tagged": 15,
+      "test": {
+        "papers": 68,
+        "tagged": 7,
+        "admitted": 6,
+        "both": 3
+      }
+    },
+    "nanofabrication.integration_packaging": {
+      "cutoff": 0.3197,
+      "tuning_tagged": 16,
+      "test": {
+        "papers": 68,
+        "tagged": 4,
+        "admitted": 7,
+        "both": 4
+      }
+    }
+  }
+}

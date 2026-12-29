@@ -177,7 +177,7 @@ Weighted by route size, about 94% of the photonics papers and 82% of the nanofab
 
 ### 3.7 Subfield scores, for inspection
 
-Photonics and nanofabrication papers can also be scored against a few subfields. These are working OpenAlice categories, not a standard scientific taxonomy, and they are expected to overlap. The scores are only for looking at the data: they never admit or remove a paper, and no other step reads them.
+Photonics and nanofabrication papers can also be scored against a few subfields. These are working OpenAlice categories, not a standard scientific taxonomy, and they are expected to overlap. The scores are only for looking at the data: they never admit or remove a paper. Only the provisional subfield counts at the end of this section use them.
 
 | Field | Subfields |
 | --- | --- |
@@ -219,6 +219,21 @@ Photonics and nanofabrication papers can also be scored against a few subfields.
 | Patterning, Integration | 0.07 | 0.12 | 0.07 | +0.41 |
 | Characterization, Integration | 0.10 | 0.00 | 0.00 | -0.17 |
 
+**Provisional subfield membership.** The app needs papers to be in or out of a subfield, so `make subfield-cutoffs` learns one cutoff per subfield and writes `corpus/config/subfield_membership.json` (policy `tag-rate-cutoff`, 1.0.0). A paper with an abstract belongs to every subfield of its fields whose cutoff its score reaches: none, one or several. Papers with only a title are scored but not assigned. A cutoff is the score above which as many tuning papers fall as carry the tag, with every tuning paper scored on its whole abstract by prototypes built without it (five folds, median of 20 ways of making them). Taking the best score instead would put every paper somewhere, although 103 of the 162 photonics test papers carry no tag. On the test papers:
+
+| Subfield | Cutoff | Tagged | Admitted | Both |
+| --- | ---: | ---: | ---: | ---: |
+| Communication | 0.3628 | 19 | 24 | 18 |
+| Imaging | 0.3683 | 12 | 7 | 5 |
+| Sensing & Metrology | 0.3659 | 27 | 24 | 18 |
+| Materials Processing | 0.3735 | 7 | 3 | 2 |
+| Deposition & Growth | 0.3205 | 38 | 39 | 35 |
+| Patterning & Pattern Transfer | 0.3319 | 25 | 28 | 25 |
+| Characterization & Metrology | 0.3162 | 7 | 6 | 3 |
+| Integration & Packaging | 0.3197 | 4 | 7 | 4 |
+
+Against the tags, the cutoffs reach an F1 of 0.70 in photonics and 0.87 in nanofabrication, against 0.46 and 0.87 for the best score. These figures are optimistic in one respect: the test papers had been used before (AUC above), and a cutoff of best F1 was compared with this rule on them and dropped because it was less stable and admitted no Materials Processing paper. Materials Processing rests on 5 tuning tags, and its count is likely too low. Precision in the whole corpus is unknown. The scores are kept beside the corpus, so another rule needs no new scoring.
+
 **Limits.** The tags come from one language model, not from domain experts, and the same model tagged the tuning and test papers, so the figures measure agreement with it. Characterization & Metrology did not improve and has only 7 tagged test papers. The Deposition and Patterning scores are strongly opposed (rank correlation -0.84): nearly every tagged nanofabrication paper is one or the other, so a paper that is both may score low on one. All test papers are CORE papers of their field, and nothing is known about scores outside it. The files are in `docs/validation/subfields/`.
 
 ### 3.8 The fields file for the app
@@ -231,10 +246,11 @@ Photonics and nanofabrication papers can also be scored against a few subfields.
 - *Authorships*: author positions on those papers at a tracked institution.
 - *Researchers*: distinct authors behind those authorships. With `SHARD_PEOPLE` (`people_viz.json`), OpenAlex profiles that were merged count as one person; that file covers the quantum build, so duplicates found only in the new fields remain.
 - *Profiles*: the researchers the app would show, per country and institution. As in Section 3.4, they need at least 4 papers of the field written at one tracked institution, and each person counts once, at the institution with most of them. A person is active in a period when the last paper of the field that names both them and that institution falls in it. Run on the quantum corpus, these rules give 9,160 researchers against 9,164 in the app, and stay within 1% of it for the last 5 and 10 years.
+- *Subfields*: with `SHARD_SCORES`, the same works and profiles counts per subfield, by the provisional membership of Section 3.7, and how many papers are in none, one or several. Subfields overlap, so they do not add up to the field, whose own counts stay distinct. A researcher of the field is counted in a subfield and period when a paper of that subfield and period names both them and their home institution; one paper is enough.
 - *Institutions*: the country of each institution in the counts, so that the app can place them on its map.
 - *Overlap*: papers per combination of fields. This covers every paper in the corpus file, including those without a tracked institution, so it adds up to more than the counts above.
 
-Quantum gets no counts here, because the app's own files are authoritative for it. `SHARD_SCORES` checks that the subfield scores of Section 3.7 belong to this config and corpus, and prints how many papers have them. Scores, thresholds and subfield memberships are never written to the file, and neither are names, titles, or author and paper IDs.
+Quantum gets no counts here, because the app's own files are authoritative for it. `SHARD_SCORES` is refused unless the scores of Section 3.7 belong to this config and corpus. The file records the membership policy, its cutoffs and the hash of the scores. The scores and memberships of single papers are never written to it, and neither are names, titles, or author and paper IDs.
 
 ## 4. Why two builds differ
 

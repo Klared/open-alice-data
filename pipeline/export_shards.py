@@ -5,8 +5,10 @@
     python export_shards.py --out manifest.json --works nordic_fields_works.jsonl  # with counts and field overlap
 
 The file holds definitions and aggregates only: no author, title or work ID. Quantum gets no counts here, because the app's
-own files are authoritative for it. `--scores DIR` checks the output of score_subfields.py against the config and the corpus
-and prints its coverage; scores are never written to the manifest. Only the standard library is used.
+own files are authoritative for it. `--scores DIR` takes the output of score_subfields.py, checks it against the
+config and the corpus, and adds counts per subfield by the provisional policy in subfield_membership.json. A paper can be in
+several subfields or in none, so these counts do not add up to the field, whose own counts stay distinct. The scores
+themselves are never written to the manifest. Only the standard library is used.
 
 `researchers` is the number of distinct authors with at least one counted paper at a tracked institution. `profiles` counts
 the researchers the app would show: at least 4 papers of the field at one tracked institution, each person once, at the
@@ -29,6 +31,7 @@ sys.path.insert(0, str(HERE))
 from build_paper_counts import _window_cutoffs, load_institution_index  # noqa: E402
 
 CONFIG = HERE.parent / "corpus" / "config" / "subfield_prototypes.json"
+MEMBERSHIP = CONFIG.with_name("subfield_membership.json")
 QUANTUM_ANCHORS = HERE / "config" / "quantum_area_anchors.json"
 UNIVERSITIES = HERE / "universities.json"
 MIN_WORKS = 4  # as in build_people_data.py
@@ -96,8 +99,34 @@ def load_aliases(people_path):
     return {alias: p["id"] for p in read_json(people_path)["people"] for alias in p.get("merged_from") or []}
 
 
-def count_profiles(tallies, last_year, country_of, cutoffs):
+def load_policy(path, config, order, vectors_sha):
+    """The rule that puts papers in subfields, refused unless it was made for these prototypes."""
+    policy = read_json(path)
+    if policy["prototype_version"] != config["prototype_version"] or policy["vectors_sha256"] != vectors_sha:
+        raise ValueError(f"{path} was made for other prototypes; run build_subfield_cutoffs.py")
+    if list(policy["subfields"]) != order:
+        raise ValueError(f"{path}: its subfields are not those of the config")
+    return policy
+
+
+def load_memberships(scores_dir, policy):
+    """{work id: (what happened to it, its subfields)} for every scored file row."""
+    out = {}
+    for _, row in read_jsonl(Path(scores_dir) / "subfield_scores.jsonl"):
+        if row["status"] != "scored" or row["cosine"] is None:  # check_scores refuses a row that contradicts itself
+            out[row["id"]] = (row["status"], ())
+        elif row["text_basis"] == "title_only":
+            out[row["id"]] = ("title_only", ())
+        else:
+            out[row["id"]] = ("scored", tuple(sid for sid, value in row["cosine"].items()
+                                              if sid in policy["subfields"] and value >= policy["subfields"][sid]["cutoff"]))
+    return out
+
+
+def count_profiles(tallies, last_year, country_of, cutoffs, active=None):
     """Researchers by place and window, from {(author, institution): papers} and {(author, institution): last year}.
+
+    With `active`, only those with a paper of a subfield: the last year of one that names them and their institution.
 
     The rules of extract_authors.py, build_people_data.py and merge_universities.py: MIN_WORKS papers written at one
     institution, and one institution per person, the one with most papers (ties: first by name). As in the app, a person
@@ -110,7 +139,8 @@ def count_profiles(tallies, last_year, country_of, cutoffs):
     out = {"min_works": MIN_WORKS}
     for window, cutoff in cutoffs.items():
         labels = collections.Counter(label for author, (label, _) in home.items()
-                                     if cutoff is None or last_year.get((author, label), 0) >= cutoff)
+                                     if (cutoff is None or last_year.get((author, label), 0) >= cutoff)
+                                     and (active is None or active.get((author, label), -1) >= (cutoff or 0)))
         countries = collections.Counter()
         for label, n in labels.items():
             if label in country_of:
@@ -120,15 +150,34 @@ def count_profiles(tallies, last_year, country_of, cutoffs):
     return out
 
 
-def count_works(works_path, known_fields, counted_fields, institutions, aliases, current_year):
+def new_buckets(cutoffs):
+    return {w: {"total": 0, "by_country": collections.Counter(), "by_institution": collections.Counter()} for w in cutoffs}
+
+
+def add_work(buckets, windows, countries, places):
+    for window in windows:
+        buckets[window]["total"] += 1
+        buckets[window]["by_country"].update(countries)
+        buckets[window]["by_institution"].update(places)
+
+
+def plain(buckets):
+    return {w: {"total": b["total"], "by_country": dict(sorted(b["by_country"].items())),
+                "by_institution": dict(sorted(b["by_institution"].items()))} for w, b in buckets.items()}
+
+
+def count_works(works_path, known_fields, counted_fields, institutions, aliases, current_year, subfields=None, members=None):
     """Counts per field, the overlap between fields, {work id: its fields} and {institution: country}, in one pass.
 
     A work is attributed as in build_paper_counts.py: once to each tracked institution on it, and once to each country of
     those institutions. The overlap covers every work in the file, with or without a tracked institution.
+    With `subfields` ({field: [subfield id]}) and `members` (load_memberships), each subfield is counted the same way.
     """
     cutoffs = _window_cutoffs(current_year)
-    works = {f: {w: {"total": 0, "by_country": collections.Counter(), "by_institution": collections.Counter()}
-                 for w in cutoffs} for f in counted_fields}
+    works = {f: new_buckets(cutoffs) for f in counted_fields}
+    sub_works = {sid: new_buckets(cutoffs) for f in counted_fields for sid in (subfields or {}).get(f, ())}
+    sub_last = {sid: {} for sid in sub_works}
+    assigned = {f: collections.Counter() for f in counted_fields}
     slots, researchers = collections.Counter(), {f: set() for f in counted_fields}
     combinations, fields_of = collections.Counter(), {}
     tallies = {f: collections.Counter() for f in counted_fields}
@@ -177,18 +226,31 @@ def count_works(works_path, known_fields, counted_fields, institutions, aliases,
                 for label in places:
                     key = (aliases.get(author, author), label)
                     last_year[field][key] = max(year, last_year[field].get(key, 0))
-            for window in windows:
-                bucket = works[field][window]
-                bucket["total"] += 1
-                bucket["by_country"].update(countries)
-                bucket["by_institution"].update(places)
+            add_work(works[field], windows, countries, places)
+            if members is None:
+                continue
+            status, all_subfields = members.get(wid, ("not_scored", ()))
+            mine = [sid for sid in all_subfields if sid in subfields[field]]
+            assigned[field][("none", "one", "several")[min(len(mine), 2)] if status == "scored" else status] += 1
+            for sid in mine:
+                add_work(sub_works[sid], windows, countries, places)
+                for author in everyone:
+                    for label in places:
+                        key = (aliases.get(author, author), label)
+                        sub_last[sid][key] = max(year if isinstance(year, int) else 0, sub_last[sid].get(key, 0))
 
-    counts = {f: {"works": {w: {"total": b["total"], "by_country": dict(sorted(b["by_country"].items())),
-                                "by_institution": dict(sorted(b["by_institution"].items()))}
-                            for w, b in works[f].items()},
+    counts = {f: {"works": plain(works[f]),
                   "authorships": slots[f], "researchers": len(researchers[f]),
                   "profiles": count_profiles(tallies[f], last_year[f], country_of, cutoffs), "current_year": current_year}
               for f in counted_fields}
+    if members is not None:
+        for f in counted_fields:
+            counts[f]["works_by_subfields"] = {k: assigned[f][k] for k in (
+                "none", "one", "several", "title_only", "no_text", "invalid_vector", "not_scored")}
+            counts[f]["subfields"] = {sid: {
+                "works": plain(sub_works[sid]),
+                "profiles": count_profiles(tallies[f], last_year[f], country_of, cutoffs, sub_last[sid])}
+                for sid in subfields[f]}
     overlap = {"works_total": len(fields_of), "works_by_field_combination": dict(sorted(combinations.items()))}
     named = set().union(*(c["works"]["all"]["by_institution"] for c in counts.values()))
     return counts, overlap, fields_of, {label: cc for label, cc in sorted(country_of.items()) if label in named}
@@ -231,19 +293,25 @@ def check_scores(scores_dir, config, order, config_sha, vectors_sha, fields_of):
     return {f: {"works": total[f], "scored": scored[f]} for f in config["fields"]}
 
 
-def build_manifest(config_path=CONFIG, works=None, scores=None, people=None, current_year=None):
+def build_manifest(config_path=CONFIG, works=None, scores=None, people=None, current_year=None, membership=MEMBERSHIP):
     """The manifest, and the coverage of the scores when they were given."""
     config, order, vectors_sha = load_config(config_path)
     config_sha = sha256(config_path)
     new_fields = list(config["fields"])
-    counts, overlap, coverage, institutions = {}, None, None, None
+    counts, overlap, coverage, institutions, policy, members = {}, None, None, None, None, None
     if works:
         current_year = current_year or datetime.datetime.now(datetime.timezone.utc).year
+        if scores:
+            policy = load_policy(membership, config, order, vectors_sha)
+            members = load_memberships(scores, policy)
         counts, overlap, fields_of, institutions = count_works(
             works, {"quantum", *new_fields}, new_fields, load_institution_index(read_json(UNIVERSITIES)),
-            load_aliases(people) if people else {}, current_year)
+            load_aliases(people) if people else {}, current_year,
+            {f: [s["id"] for s in config["fields"][f]] for f in new_fields}, members)
         if scores:
             coverage = check_scores(scores, config, order, config_sha, vectors_sha, fields_of)
+            policy = {**{k: policy[k] for k in ("policy", "version", "provisional", "rule", "prototype_version", "subfields")},
+                      "scores_sha256": sha256(Path(scores) / "subfield_scores.jsonl")}
 
     quantum = [{"id": a["domain_key"], "name": a["name"]} for a in read_json(QUANTUM_ANCHORS)["areas"]]
     return {
@@ -261,6 +329,7 @@ def build_manifest(config_path=CONFIG, works=None, scores=None, people=None, cur
             *({"id": f, "status": "counts_only" if works else "unavailable", "subfield_basis": "cosine_similarity",
                "subfields": [describe(s) for s in config["fields"][f]], "counts": counts.get(f)} for f in new_fields),
         ],
+        "membership": policy,
         "institutions": institutions,
         "overlap": overlap,
     }, coverage
@@ -279,7 +348,7 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--config", type=Path, default=CONFIG)
     ap.add_argument("--works", type=Path, help="nordic_fields_works.jsonl; without it, definitions only")
-    ap.add_argument("--scores", type=Path, help="output folder of score_subfields.py, checked but not exported")
+    ap.add_argument("--scores", type=Path, help="output folder of score_subfields.py: adds counts per subfield, never the scores")
     ap.add_argument("--people", type=Path, help="people_viz.json, to count merged authors once")
     args = ap.parse_args()
     if not args.works and (args.scores or args.people):
@@ -288,7 +357,7 @@ def main():
     write_manifest(args.out, manifest)
     print(f"Wrote {args.out}: " + ", ".join(f"{f['id']} {f['status']}" for f in manifest["fields"]))
     for field, c in (coverage or {}).items():
-        print(f"scores checked, not exported: {field} {c['scored']} of {c['works']} works scored")
+        print(f"{field}: {c['scored']} of {c['works']} works scored")
 
 
 if __name__ == "__main__":
