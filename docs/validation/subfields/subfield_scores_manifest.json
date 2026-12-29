@@ -5,10 +5,10 @@
     "model": "BAAI/bge-large-en-v1.5",
     "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09"
   },
-  "prototype_version": "1.1.0",
+  "prototype_version": "2.0.0",
   "config": {
     "file": "subfield_prototypes.json",
-    "sha256": "c237fe301a37b333be2c08002d94108d4b32328c44515c4dc331410ea9516f6b"
+    "sha256": "e7fe102e5d91946714c09ca546b050f8ec79ad5489170e251af57ffeb025d73c"
   },
   "input": {
     "file": "sample.jsonl",
@@ -18,7 +18,11 @@
   "text_recipe": "title + sep token + abstract",
   "max_length": 512,
   "pooling": "CLS token",
-  "normalization": "L2 per vector; prototype = renormalized mean of the normalized anchor vectors",
+  "normalization": "L2 per paper vector and per prototype",
+  "prototypes": {
+    "file": "subfield_prototypes_2.0.0.npy",
+    "sha256": "0166f260c7535c23a03793599b3b567b4b0e9b9edd7ae4e16c33c96f950b3875"
+  },
   "device": "openvino:GPU",
   "versions": {
     "torch": "2.14.0+cpu",
@@ -41,8 +45,8 @@
     "title_only": 2
   },
   "outputs": {
-    "subfield_scores.jsonl": "b3b2ba89a663b0cad7eb6ec33f65f9566d3d1e7da0920473fdc68edceb2062b2",
-    "subfield_prototypes.npy": "45444cf66360afd0ceb421aca84c3f6a52ee7ecfb7263cc24d3ed61e0846e5a4",
+    "subfield_scores.jsonl": "b8b264dad01538e439cd7c6cd56efdd1dde6692b0f7735fee417b22d1fed9879",
+    "subfield_prototypes.npy": "0166f260c7535c23a03793599b3b567b4b0e9b9edd7ae4e16c33c96f950b3875",
     "subfield_prototype_ids.json": "9732de473279b003d9fab0fdf22b4382f8d338d4c7b35c204ba3c6c68a1a938b"
   },
   "prototype_order": [

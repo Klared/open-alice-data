@@ -14,6 +14,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import score_subfields  # noqa: E402
+from build_subfield_prototypes import combine  # noqa: E402
 
 SEP = "[SEP]"
 
@@ -52,9 +53,18 @@ class ScoreSubfields(unittest.TestCase):
 
     def score(self, records, out="out", **kwargs):
         encoder = Encoder()
+        if "config_path" not in kwargs:
+            config = json.loads(score_subfields.CONFIG.read_text(encoding="utf-8"))
+            del config["vectors"]  # the stored ones have the real model's dimension
+            kwargs["config_path"] = self.write_config(config)
         manifest = score_subfields.run(self.write(records), self.dir / out, encoder_loader=encoder, **kwargs)
         lines = (self.dir / out / "subfield_scores.jsonl").read_text(encoding="utf-8").splitlines()
         return {r["id"]: r for r in map(json.loads, lines)}, manifest, encoder
+
+    def write_config(self, config):
+        path = self.dir / "config.json"
+        path.write_text(json.dumps(config), encoding="utf-8")
+        return path
 
     def cache(self, rows, works, ids=None):
         emb, ids_path = self.dir / "cache.npy", self.dir / "cache_ids.json"
@@ -141,6 +151,28 @@ class ScoreSubfields(unittest.TestCase):
         caches = self.cache({"a": fake_vector("x")}, [work], ids=["a", "b"])
         with self.assertRaisesRegex(ValueError, "does not fit"):
             self.score([work], caches=caches)
+
+    def test_stored_prototype_vectors_are_loaded_only_with_a_matching_hash(self):
+        config = json.loads(score_subfields.CONFIG.read_text(encoding="utf-8"))
+        np.save(self.dir / "p.npy", np.eye(8))
+        config["vectors"] = {"file": "p.npy", "sha256": score_subfields.sha256(self.dir / "p.npy")}
+        work = {"id": "a", "display_name": "T", "abstract": "A", "fields": ["photonics"]}
+        rows, _, _ = self.score([work], config_path=self.write_config(config))
+        vector = fake_vector(f"T{SEP}A")
+        self.assertAlmostEqual(rows["a"]["cosine"]["photonics.imaging"], float(vector[1] / np.linalg.norm(vector)), 5)
+        config["vectors"]["sha256"] = "0"
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            self.score([work], config_path=self.write_config(config))
+
+    def test_built_prototypes_separate_the_tagged_papers(self):
+        papers = score_subfields.unit_rows(np.random.default_rng(0).normal(size=(40, 8)))[0]
+        tags = np.column_stack([papers[:, 0] > 0, papers[:, 1] > 0])
+        build = {"anchor_weight": 0.5, "centre_weight": 0.5, "C": 10}
+        got = combine(np.eye(8)[2:4], papers, tags, build)
+        np.testing.assert_allclose(np.linalg.norm(got, axis=1), 1)
+        for k in range(2):
+            scores = papers @ got[k]
+            self.assertGreater(scores[tags[:, k]].mean(), scores[~tags[:, k]].mean())
 
 
 if __name__ == "__main__":

@@ -86,6 +86,21 @@ def build_prototypes(subfields, embed):
     return prototypes
 
 
+def load_prototypes(config, config_path, embed):
+    """The vectors the config names, checked against their hash; without `vectors`, built from the anchors alone."""
+    subfields = [s for field in config["fields"].values() for s in field]
+    spec = config.get("vectors")
+    if not spec:
+        return build_prototypes(subfields, embed)
+    path = Path(config_path).parent / spec["file"]
+    if sha256(path) != spec["sha256"]:
+        raise ValueError(f"{path} does not match the hash in the config; run build_subfield_prototypes.py")
+    prototypes, usable = unit_rows(np.load(path, allow_pickle=False))
+    if len(prototypes) != len(subfields) or not usable.all():
+        raise ValueError(f"{path}: expected one usable vector per subfield")
+    return prototypes
+
+
 def read_records(path, default_field):
     records, seen = [], set()
     with open(path, encoding="utf-8") as f:
@@ -156,7 +171,7 @@ def run(input_path, out_dir, config_path=CONFIG, default_field=None, caches=(), 
 
     records = read_records(input_path, default_field)
     embed, sep, device = encoder_loader(config["encoder"])
-    prototypes = build_prototypes(subfields, embed)
+    prototypes = load_prototypes(config, config_path, embed)
     column = {sid: i for i, sid in enumerate(subfield_ids)}
 
     scorable = {r["id"] for r in records if r["text_basis"] != "none" and any(f in by_field for f in r["fields"])}
@@ -216,7 +231,8 @@ def run(input_path, out_dir, config_path=CONFIG, default_field=None, caches=(), 
         "text_recipe": "title + sep token + abstract",
         "max_length": MAX_LENGTH,
         "pooling": "CLS token",
-        "normalization": "L2 per vector; prototype = renormalized mean of the normalized anchor vectors",
+        "normalization": "L2 per paper vector and per prototype",
+        "prototypes": config.get("vectors") or "renormalized mean of the normalized anchor vectors",
         "device": device,
         "versions": versions,
         "caches": [{"vectors": Path(e).name, "vectors_sha256": sha256(e), "ids_sha256": sha256(i),

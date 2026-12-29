@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "prototype_version": "1.1.0",
-  "note": "Working OpenAlice categories for inspecting papers, not a standard scientific taxonomy. They overlap on purpose. Scores never decide whether a paper is admitted to a field. A subfield's prototype is built from its anchors only; name and definition are documentation. Raise prototype_version when anchors, IDs or the encoder change.",
+  "prototype_version": "2.0.0",
+  "note": "Working OpenAlice categories for inspecting papers, not a standard scientific taxonomy. A paper may belong to several. Scores never decide whether a paper is admitted to a field. Prototype vectors are built from the anchors and tagged papers by pipeline/build_subfield_prototypes.py; name and definition are documentation. Raise prototype_version when anchors, IDs, tags, build settings or the encoder change.",
   "encoder": {
     "model": "BAAI/bge-large-en-v1.5",
     "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09"
@@ -104,5 +104,14 @@
         ]
       }
     ]
+  },
+  "build": {
+    "anchor_weight": 0.5,
+    "centre_weight": 0.5,
+    "C": 10
+  },
+  "vectors": {
+    "file": "subfield_prototypes_2.0.0.npy",
+    "sha256": "0166f260c7535c23a03793599b3b567b4b0e9b9edd7ae4e16c33c96f950b3875"
   }
 }

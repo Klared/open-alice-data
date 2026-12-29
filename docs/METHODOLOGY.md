@@ -184,25 +184,42 @@ Photonics and nanofabrication papers can also be scored against a few subfields.
 | Photonics | Communication; Imaging; Sensing & Metrology; Materials Processing |
 | Nanofabrication | Deposition & Growth; Patterning & Pattern Transfer (lithography and etching); Characterization & Metrology; Integration & Packaging |
 
-**Method.** `corpus/config/subfield_prototypes.json` gives each subfield a stable ID, a definition and a few anchor sentences. The anchors and the papers (title and abstract) are embedded with the same model as elsewhere (bge-large-en-v1.5, at a pinned revision). A subfield's prototype is the average of its anchor vectors, and a paper's score is the cosine similarity between its vector and that prototype. Each score is computed on its own. It is not a probability, there is no threshold and no top label.
+**Method.** `corpus/config/subfield_prototypes.json` gives each subfield a stable ID, a definition and a few anchor sentences. Papers (title and abstract) are embedded with the same model as elsewhere (bge-large-en-v1.5, at a pinned revision), and a paper's score is the cosine similarity between its vector and the subfield's prototype vector. Since version 2.0.0 a prototype is an equal mix of two directions: the average of the anchor vectors, with half of the average tagged paper of the field removed, and the direction of a logistic regression that separates the 160 tuning papers tagged with that subfield from those not tagged. `pipeline/build_subfield_prototypes.py` writes these vectors, and the scorer checks their hash. Each score is computed on its own. It is not a probability, there is no threshold and no top label, and a paper may score high on several subfields. Values from versions 1.x and 2.x are not comparable.
 
 **Running it.** `make subfields` reads `corpus/data/nordic_fields_works.jsonl` and writes scores, prototypes and a manifest to `corpus/data/subfields/`. It runs on a CPU, but `SUBFIELD_DEVICE=GPU` (an Intel iGPU through OpenVINO, `make setup-openvino`) is far faster: 43 against 1 papers per second on the laptop tested, with matching vectors on 64 papers (cosine 1.00000). The NPU of that laptop failed to compile the model. Vectors that `make field-embed` already stored can be reused with `SUBFIELD_ARGS="--cache VECTORS IDS WORKS"` (absolute paths; once per field). A stored vector is used only if the paper's text in `WORKS` equals its current text, and a sample is embedded again as a check; a `WORKS` file rewritten after the vectors were made can still go unnoticed. A paper with no title and abstract, or no photonics or nanofabrication field, gets a status and no scores, and a title-only paper is marked as such. Tests: `python -m unittest discover -s pipeline/tests`.
 
-**How well it ranks.** The anchor wording was tuned (the model itself was not trained) against two Sonnet raters who tagged 160 papers per field, seeing the category definitions but no scores. A paper counts for a subfield when both raters tag it and against when neither does. The measure is the ROC AUC of the score: 1 ranks every tagged paper above every untagged one, 0.5 is chance. Three rounds used 100 papers per field, and the other 60 were scored once, with the first and the final anchors.
+**How well it works.** Claude Opus tagged CORE papers per subfield, seeing titles, abstracts and the category definitions but no scores. The method was chosen by five-fold cross-validation on 160 tuning papers per field, and then scored once on papers it had not seen: 162 for photonics and 68 for nanofabrication. AUC is 1 when every tagged paper ranks above every untagged one, and 0.5 is chance.
 
-| Subfield | Holdout AUC, first | Holdout AUC, final | Tagged by both / judged |
+| Subfield | AUC, anchors only | AUC, 2.0.0 | Tagged |
 | --- | ---: | ---: | ---: |
-| Communication | 0.94 | 0.94 | 6 / 59 |
-| Imaging | 0.98 | 0.99 | 2 / 60 |
-| Sensing & Metrology | 0.82 | 0.77 | 10 / 57 |
-| Materials Processing | 0.92 | 0.92 | 3 / 58 |
-| Deposition & Growth | 0.92 | 0.92 | 27 / 54 |
-| Patterning & Pattern Transfer | 0.89 | 0.92 | 21 / 54 |
-| Characterization & Metrology | 0.57 | 0.71 | 16 / 51 |
-| Integration & Packaging | 0.97 | 0.97 | 7 / 56 |
-| **Mean** | **0.88** | **0.89** | |
+| Communication | 0.97 | 0.99 | 19 |
+| Imaging | 0.94 | 0.98 | 12 |
+| Sensing & Metrology | 0.64 | 0.90 | 27 |
+| Materials Processing | 0.93 | 0.99 | 7 |
+| Deposition & Growth | 0.75 | 0.97 | 38 |
+| Patterning & Pattern Transfer | 0.97 | 1.00 | 25 |
+| Characterization & Metrology | 0.79 | 0.78 | 7 |
+| Integration & Packaging | 0.99 | 1.00 | 4 |
+| **Mean** | **0.87** | **0.95** | |
 
-Characterization & Metrology remains weak, and Sensing & Metrology did worse on the holdout although it improved in tuning (0.70 to 0.76). With so few tagged papers in several subfields these figures are rough. The raters are language models, not domain experts. Scores still sit close together and are not comparable across subfields as probabilities. The files are in `docs/validation/subfields/`.
+**Overlap between subfields.** To compare overlap without choosing a threshold, each subfield takes as many top-scored test papers as carry its tag, and the Jaccard index (shared papers over all papers in either) is compared with that of the tags.
+
+| Pair | Jaccard, anchors only | Jaccard, 2.0.0 | Jaccard of tags | Rank correlation, 2.0.0 |
+| --- | ---: | ---: | ---: | ---: |
+| Communication, Imaging | 0.03 | 0.00 | 0.00 | +0.08 |
+| Communication, Sensing | 0.02 | 0.05 | 0.02 | +0.09 |
+| Communication, Processing | 0.00 | 0.00 | 0.00 | -0.20 |
+| Imaging, Sensing | 0.18 | 0.18 | 0.11 | +0.60 |
+| Imaging, Processing | 0.06 | 0.12 | 0.06 | +0.51 |
+| Sensing, Processing | 0.13 | 0.06 | 0.00 | +0.56 |
+| Deposition, Patterning | 0.31 | 0.03 | 0.03 | -0.84 |
+| Deposition, Characterization | 0.15 | 0.10 | 0.15 | -0.06 |
+| Deposition, Integration | 0.05 | 0.00 | 0.02 | -0.57 |
+| Patterning, Characterization | 0.19 | 0.07 | 0.03 | +0.20 |
+| Patterning, Integration | 0.07 | 0.12 | 0.07 | +0.41 |
+| Characterization, Integration | 0.10 | 0.00 | 0.00 | -0.17 |
+
+**Limits.** The tags come from one language model, not from domain experts, and the same model tagged the tuning and test papers, so the figures measure agreement with it. Characterization & Metrology did not improve and has only 7 tagged test papers. The Deposition and Patterning scores are strongly opposed (rank correlation -0.84): nearly every tagged nanofabrication paper is one or the other, so a paper that is both may score low on one. All test papers are CORE papers of their field, and nothing is known about scores outside it. The files are in `docs/validation/subfields/`.
 
 ## 4. Why two builds differ
 
