@@ -47,11 +47,11 @@ from build_domain_specter import (  # noqa: E402
     softmax_rows,
 )
 from build_taxonomy_data import ACCEPTED_LABELS, SPRINT2_WORKS  # noqa: E402
+from person_shards import N_SHARDS, num, shard_of  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 TAXONOMY = HERE / "data" / "people_taxonomy.json"
 WORK_LABELS = HERE / "data" / "work_domain_labels.json"
-N_SHARDS = 64  # keep in sync with src/lib/personPapers.ts
 UMAP_NPZ = HERE / "caches" / "work_umap.npz"  # from build_work_umap.py
 
 
@@ -65,14 +65,6 @@ def load_umap_scaled() -> dict:
     hi = np.percentile(xy, 99.5, axis=0)
     scaled = np.rint(np.clip((xy - lo) / (hi - lo), 0, 1) * 1000).astype(int)
     return {w: (int(a), int(b)) for w, (a, b) in zip(z["ids"].tolist(), scaled)}
-
-
-def shard_of(person_id: str) -> int:
-    return int(person_id.rsplit("/A", 1)[1]) % N_SHARDS
-
-
-def num(openalex_id: str) -> int:
-    return int(openalex_id.rsplit("/W", 1)[1])
 
 
 def main() -> int:

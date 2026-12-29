@@ -94,6 +94,7 @@ make all
 | `field` | Judge those candidates: `field-pool`, `field-embed`, `field-sample`, `field-label`, `field-train`, `field-band`. Needs an NVIDIA GPU and `EIKOS_DIR`. |
 | `fields-integrate` | Quantum corpus plus both new fields in one tagged file, `corpus/data/nordic_fields_works.jsonl`. The quantum files are only read. |
 | `shards` | `shards/manifest.json` in `STAGE_DIR`: fields and subfields for the app. `SHARD_WORKS=corpus/data/nordic_fields_works.jsonl` adds paper counts; `SHARD_SCORES` checks subfield scores; `SHARD_PEOPLE` counts merged authors once ([METHODOLOGY 3.8](docs/METHODOLOGY.md)). Not part of `all`. |
+| `field-people` | `fields/<field>/` in `STAGE_DIR` (or `FIELD_PEOPLE_OUT`): the named researchers of photonics and nanofabrication, checked against `shards/manifest.json` ([METHODOLOGY 3.9](docs/METHODOLOGY.md)). Needs `SHARD_WORKS`, `SHARD_SCORES` and `SHARD_PEOPLE`. Private: never commit it. Not part of `all`. |
 | `split` | Write one corpus file per institution (`RESCUE=0` forces the rule-only corpus). |
 | `authors`, `patents`, `people` | Per-institution author extraction, patents, people data. |
 | `merge`, `concat` | Merge institutions into `people_viz.json`; concatenate works. |

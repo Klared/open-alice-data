@@ -16,7 +16,7 @@ P            = cd pipeline &&
 EPO_FLAGS    = $(if $(filter full,$(PATENTS)),,$(if $(filter cache,$(PATENTS)),--skip-fetch,--skip-patents))
 
 .PHONY: help setup setup-openvino setup-dedup dedup rescue rescue-pool rescue-embed rescue-sample rescue-label rescue-train rescue-band rescue-apply \
-        field-check field-corpus field field-pool field-embed field-sample field-label field-train field-band fields-integrate subfields subfield-cutoffs shards \
+        field-check field-corpus field field-pool field-embed field-sample field-label field-train field-band fields-integrate subfields subfield-cutoffs shards field-people \
         corpus split authors patents people merge concat taxonomy embed embed-npu work-umap domains author-facts \
         paper-counts shares hindex patch-patents links collab stage publish all
 help:
@@ -30,6 +30,7 @@ help:
 	@echo "  subfields       cosine of each paper to the subfield prototypes (SUBFIELD_IN, SUBFIELD_OUT, SUBFIELD_DEVICE)"
 	@echo "Fields for the app"
 	@echo "  shards          shards/manifest.json: definitions, plus paper counts with SHARD_WORKS (also SHARD_SCORES, SHARD_PEOPLE)"
+	@echo "  field-people    fields/<field>/: named researchers of photonics and nanofabrication (needs all three SHARD_ files)"
 	@echo "Rescue pass (OpenVINO only: Intel NPU/iGPU; KNOWN GAP, no CUDA/ROCm path yet)"
 	@echo "  rescue          all rescue-* steps in order (~2 h)"
 	@echo "  rescue-pool     R1  select rule-excluded candidates to re-screen"
@@ -231,6 +232,14 @@ SHARD_PEOPLE ?=   # people_viz.json: merged authors count once
 shards:
 	python3 pipeline/export_shards.py --out $(STAGE_DIR)/shards/manifest.json $(if $(strip $(SHARD_WORKS)),--works $(strip $(SHARD_WORKS))) \
 	  $(if $(strip $(SHARD_SCORES)),--scores $(strip $(SHARD_SCORES))) $(if $(strip $(SHARD_PEOPLE)),--people $(strip $(SHARD_PEOPLE)))
+
+# The researchers behind those counts (docs/METHODOLOGY.md, section 3.9). The files hold names: never commit them. Run
+# `make shards` with the same files first; FIELD_PEOPLE_OUT may be the git-ignored public/data/fields of the app.
+FIELD_PEOPLE_OUT ?= $(STAGE_DIR)/fields
+field-people:
+	@test -n "$(strip $(SHARD_WORKS))" -a -n "$(strip $(SHARD_SCORES))" -a -n "$(strip $(SHARD_PEOPLE))" || { echo "Set SHARD_WORKS, SHARD_SCORES and SHARD_PEOPLE"; exit 1; }
+	python3 pipeline/export_field_people.py --works $(strip $(SHARD_WORKS)) --scores $(strip $(SHARD_SCORES)) --people $(strip $(SHARD_PEOPLE)) \
+	  --manifest $(STAGE_DIR)/shards/manifest.json --out $(FIELD_PEOPLE_OUT)
 
 # ---- SweMetrics enrichment (docs/METHODOLOGY.md, section 3.3): a broader candidate pool from the
 # OpenAlex mirror and Swepub in the SweMetrics DuckDB, gated by the same embedding classifier as the rescue pass.

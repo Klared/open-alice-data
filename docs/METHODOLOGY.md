@@ -244,13 +244,26 @@ Against the tags, the cutoffs reach an F1 of 0.70 in photonics and 0.87 in nanof
 
 - *Works*: distinct papers with at least one tracked institution, in total and per country and institution, for all years and the last 5 and 10. A paper counts once per place, by the same rules as `paper_counts_geo.json`.
 - *Authorships*: author positions on those papers at a tracked institution.
-- *Researchers*: distinct authors behind those authorships. With `SHARD_PEOPLE` (`people_viz.json`), OpenAlex profiles that were merged count as one person; that file covers the quantum build, so duplicates found only in the new fields remain.
+- *Researchers*: distinct authors behind those authorships. With `SHARD_PEOPLE` (`people_viz.json`), OpenAlex profiles that were merged in the quantum build count as one person. Profiles that share an ORCID are merged too (Section 3.9). Other duplicates found only in the new fields remain.
 - *Profiles*: the researchers the app would show, per country and institution. As in Section 3.4, they need at least 4 papers of the field written at one tracked institution, and each person counts once, at the institution with most of them. A person is active in a period when the last paper of the field that names both them and that institution falls in it. Run on the quantum corpus, these rules give 9,160 researchers against 9,164 in the app, and stay within 1% of it for the last 5 and 10 years.
 - *Subfields*: with `SHARD_SCORES`, the same works and profiles counts per subfield, by the provisional membership of Section 3.7, and how many papers are in none, one or several. Subfields overlap, so they do not add up to the field, whose own counts stay distinct. A researcher of the field is counted in a subfield and period when a paper of that subfield and period names both them and their home institution; one paper is enough.
 - *Institutions*: the country of each institution in the counts, so that the app can place them on its map.
 - *Overlap*: papers per combination of fields. This covers every paper in the corpus file, including those without a tracked institution, so it adds up to more than the counts above.
 
 Quantum gets no counts here, because the app's own files are authoritative for it. `SHARD_SCORES` is refused unless the scores of Section 3.7 belong to this config and corpus. The file records the membership policy, its cutoffs and the hash of the scores. The scores and memberships of single papers are never written to it, and neither are names, titles, or author and paper IDs.
+
+### 3.9 The researchers of photonics and nanofabrication
+
+`make field-people` writes the people behind the profiles counts of Section 3.8 to `fields/<field>/`: `people.json`, `collaborations.json` and 64 `person_papers` files. They hold names, so they are never committed. The export stops, and writes nothing, unless its people add up to every profiles total of the manifest, per field, subfield, place and period. An unknown value is null, never 0.
+
+- **Who.** The rules of *Profiles* in Section 3.8. All papers of the field that name a person count as theirs, also those written elsewhere.
+- **Duplicates.** Merges of the quantum build are kept. Profiles that would each be shown and share an ORCID are also merged, but only if the surname is the same and the given names are equal or initials of each other, because OpenAlex sometimes gives one person's ORCID to a colleague. In the build of 2026-12-29, 8 ORCIDs were shared: 8 profiles were merged and 1 was refused. A paper counts once per person even when it lists two of their profiles.
+- **Mix.** The position between the four subfields. Each paper in a subfield weighs 1, split evenly over its subfields; papers in none are left out, and a person with no such paper has no mix. *Affinity* is the mean cosine to a subfield over all their papers with an abstract, whether assigned or not. It is a similarity, not a probability.
+- **Tourist/Resident and career facts.** The total works, global h-index and current institution come only from the OpenAlex facts in the quantum data (Section 3.5), so people outside it have none, and no position on this axis. A total smaller than the person's papers in the field, or an h-index smaller than the one in the field, is contradicted by the corpus and treated as unknown.
+- **Thinker/Builder.** The quantum word lists over the titles and abstracts of the person's papers in the field; null when none of the words occurs. The lists were made for quantum research and count words such as "laser", "waveguide" and "deposition" as applied, so nearly everyone here is a Builder. Compare people within a field, not across fields. Both axes are pulled to the centre by n / (n + 2), with n the papers of the field.
+- **Collaborations.** The 8 co-authors in the same field, and the 8 other institutions, with most shared papers. A paper counts once per institution; the quantum file counts it once per co-author there.
+
+**Limits.** Subfield membership is provisional (Section 3.7), and about two thirds of the photonics papers are in no subfield. The opt-outs of Section 3.4 are not applied by this step: apply them before anything made from these files is published.
 
 ## 4. Why two builds differ
 

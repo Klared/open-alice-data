@@ -12,7 +12,8 @@ themselves are never written to the manifest. Only the standard library is used.
 
 `researchers` is the number of distinct authors with at least one counted paper at a tracked institution. `profiles` counts
 the researchers the app would show: at least 4 papers of the field at one tracked institution, each person once, at the
-institution with most of them. `--people people_viz.json` counts merged OpenAlex profiles once.
+institution with most of them. `--people people_viz.json` counts merged OpenAlex profiles once. Profiles that share an ORCID
+and have compatible names also count once (orcid_aliases).
 """
 
 import argparse
@@ -22,13 +23,16 @@ import datetime
 import hashlib
 import json
 import math
+import re
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from build_paper_counts import _window_cutoffs, load_institution_index  # noqa: E402
+from build_people_data import norm_name, orcid_key  # noqa: E402
 
 CONFIG = HERE.parent / "corpus" / "config" / "subfield_prototypes.json"
 MEMBERSHIP = CONFIG.with_name("subfield_membership.json")
@@ -51,6 +55,17 @@ def read_jsonl(path):
         for number, line in enumerate(f, 1):
             if line.strip():
                 yield number, json.loads(line)
+
+
+def read_field_works(path, fields):
+    """The works of any of `fields`. The other lines are skipped unparsed, which is most of the time a pass takes."""
+    marks = [json.dumps(f) for f in fields]
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if any(mark in line for mark in marks):
+                work = json.loads(line)
+                if not set(fields).isdisjoint(work.get("fields") or ()):
+                    yield work
 
 
 def git_commit(folder):
@@ -99,6 +114,66 @@ def load_aliases(people_path):
     return {alias: p["id"] for p in read_json(people_path)["people"] for alias in p.get("merged_from") or []}
 
 
+def names_compatible(a, b):
+    """Same surname, and given names that are equal or an initial of each other as far as both go."""
+    a, b = ([t for t in re.findall(r"\w+", "".join(c for c in unicodedata.normalize("NFKD", norm_name(name))
+                                                   if not unicodedata.combining(c)))] for name in (a, b))
+    return (len(a) > 1 and len(b) > 1 and a[-1] == b[-1]
+            and all(x == y or (min(len(x), len(y)) == 1 and x[0] == y[0]) for x, y in zip(a[:-1], b[:-1])))
+
+
+def orcid_aliases(works, fields, institutions, aliases, known=()):
+    """`aliases` plus the author ids that share an ORCID, and how many were merged or refused.
+
+    Only ids that count_profiles would show in one of `fields` are compared, and a different name is never merged: OpenAlex
+    also gives one person's ORCID to a colleague. The id kept is one in `known` (the Quantum people), then the one with most
+    papers, then the lowest number.
+    """
+    tallies = {f: collections.Counter() for f in fields}
+    papers, names, orcids = collections.Counter(), {}, {}
+    for work in works:
+        written_at, authors = set(), set()
+        for authorship in work.get("authorships") or []:
+            person = authorship.get("author") or {}
+            if not person.get("id"):
+                continue
+            author = aliases.get(person["id"], person["id"])
+            authors.add(author)
+            names.setdefault(author, collections.Counter())[person.get("display_name") or ""] += 1
+            if orcid_key(person.get("orcid")):
+                orcids.setdefault(author, collections.Counter())[orcid_key(person["orcid"])] += 1
+            written_at.update((author, institutions[i["id"]]) for i in authorship.get("institutions") or []
+                              if i.get("id") in institutions)
+        papers.update(authors)
+        for field in set(work["fields"]) & set(fields):
+            tallies[field].update(written_at)
+
+    groups = collections.defaultdict(list)
+    for author in set().union(*(find_homes(t) for t in tallies.values())):
+        if author in orcids:
+            groups[most_common(orcids[author])].append(author)
+    merged, report = dict(aliases), {"shared_orcids": 0, "merged": 0, "refused": 0}
+    for _, group in sorted(groups.items()):
+        if len(group) < 2:
+            continue
+        report["shared_orcids"] += 1
+        kept = []
+        for author in sorted(group, key=lambda a: (a not in known, -papers[a], len(a), a)):
+            same = next((k for k in kept if names_compatible(most_common(names[k]), most_common(names[author]))), None)
+            if same:
+                merged[author] = same
+                report["merged"] += 1
+            else:
+                kept.append(author)
+        report["refused"] += len(kept) - 1
+    return {alias: merged.get(person, person) for alias, person in merged.items()}, report
+
+
+def most_common(counter):
+    """The most frequent key, ties by the key itself, so that the order of the corpus does not matter."""
+    return min(counter, key=lambda k: (-counter[k], k))
+
+
 def load_policy(path, config, order, vectors_sha):
     """The rule that puts papers in subfields, refused unless it was made for these prototypes."""
     policy = read_json(path)
@@ -123,6 +198,15 @@ def load_memberships(scores_dir, policy):
     return out
 
 
+def find_homes(tallies):
+    """{author: (institution, papers)} for the people the app shows, from {(author, institution): papers}."""
+    home = {}
+    for (author, label), papers in sorted(tallies.items()):
+        if papers >= MIN_WORKS and (author not in home or papers > home[author][1]):
+            home[author] = (label, papers)
+    return home
+
+
 def count_profiles(tallies, last_year, country_of, cutoffs, active=None):
     """Researchers by place and window, from {(author, institution): papers} and {(author, institution): last year}.
 
@@ -132,10 +216,7 @@ def count_profiles(tallies, last_year, country_of, cutoffs, active=None):
     institution, and one institution per person, the one with most papers (ties: first by name). As in the app, a person
     belongs to a window when their last paper with that institution on it does, whatever their own affiliation there.
     """
-    home = {}
-    for (author, label), papers in sorted(tallies.items()):
-        if papers >= MIN_WORKS and (author not in home or papers > home[author][1]):
-            home[author] = (label, papers)
+    home = find_homes(tallies)
     out = {"min_works": MIN_WORKS}
     for window, cutoff in cutoffs.items():
         labels = collections.Counter(label for author, (label, _) in home.items()
@@ -304,9 +385,12 @@ def build_manifest(config_path=CONFIG, works=None, scores=None, people=None, cur
         if scores:
             policy = load_policy(membership, config, order, vectors_sha)
             members = load_memberships(scores, policy)
+        places = load_institution_index(read_json(UNIVERSITIES))
+        known = {p["id"] for p in read_json(people)["people"]} if people else ()
+        aliases, _ = orcid_aliases(read_field_works(works, new_fields), new_fields, places,
+                                   load_aliases(people) if people else {}, known)
         counts, overlap, fields_of, institutions = count_works(
-            works, {"quantum", *new_fields}, new_fields, load_institution_index(read_json(UNIVERSITIES)),
-            load_aliases(people) if people else {}, current_year,
+            works, {"quantum", *new_fields}, new_fields, places, aliases, current_year,
             {f: [s["id"] for s in config["fields"][f]] for f in new_fields}, members)
         if scores:
             coverage = check_scores(scores, config, order, config_sha, vectors_sha, fields_of)
