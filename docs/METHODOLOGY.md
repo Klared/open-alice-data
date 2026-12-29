@@ -221,6 +221,19 @@ Photonics and nanofabrication papers can also be scored against a few subfields.
 
 **Limits.** The tags come from one language model, not from domain experts, and the same model tagged the tuning and test papers, so the figures measure agreement with it. Characterization & Metrology did not improve and has only 7 tagged test papers. The Deposition and Patterning scores are strongly opposed (rank correlation -0.84): nearly every tagged nanofabrication paper is one or the other, so a paper that is both may score low on one. All test papers are CORE papers of their field, and nothing is known about scores outside it. The files are in `docs/validation/subfields/`.
 
+### 3.8 The fields file for the app
+
+`make shards` writes `shards/manifest.json`, a small file that tells the app which fields and subfields exist. The definitions are kept here, in `corpus/config/subfield_prototypes.json`, and the app only reads them. The file records the prototype version, the hashes of the config and vectors, and the commit it was made from.
+
+**Without a corpus** it holds definitions only, and photonics and nanofabrication are marked `unavailable`. **With `SHARD_WORKS`** (the combined file of Section 3.6) they become `counts_only` and get these numbers:
+
+- *Works*: distinct papers with at least one tracked institution, in total and per country and institution, for all years and the last 5 and 10. A paper counts once per place, by the same rules as `paper_counts_geo.json`.
+- *Authorships*: author positions on those papers at a tracked institution.
+- *Researchers*: distinct authors behind those authorships. With `SHARD_PEOPLE` (`people_viz.json`), OpenAlex profiles that were merged count as one person; that file covers the quantum build, so duplicates found only in the new fields remain. This is not the number of profiles the app would show, which requires at least 4 papers.
+- *Overlap*: papers per combination of fields. This covers every paper in the corpus file, including those without a tracked institution, so it adds up to more than the counts above.
+
+Quantum gets no counts here, because the app's own files are authoritative for it. `SHARD_SCORES` checks that the subfield scores of Section 3.7 belong to this config and corpus, and prints how many papers have them. Scores, thresholds and subfield memberships are never written to the file, and neither are names, titles, or author and paper IDs.
+
 ## 4. Why two builds differ
 
 OpenAlex continuously expands its database with new publications and updates its algorithms for topic and keyword classification. Consequently, rebuilding the corpus using the same selection criteria does not necessarily yield the same set of papers. The previously deployed corpus (78,769 papers) and the current corpus (83,732 papers) share 46,515 papers.

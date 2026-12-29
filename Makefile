@@ -16,7 +16,7 @@ P            = cd pipeline &&
 EPO_FLAGS    = $(if $(filter full,$(PATENTS)),,$(if $(filter cache,$(PATENTS)),--skip-fetch,--skip-patents))
 
 .PHONY: help setup setup-openvino setup-dedup dedup rescue rescue-pool rescue-embed rescue-sample rescue-label rescue-train rescue-band rescue-apply \
-        field-check field-corpus field field-pool field-embed field-sample field-label field-train field-band fields-integrate subfields \
+        field-check field-corpus field field-pool field-embed field-sample field-label field-train field-band fields-integrate subfields shards \
         corpus split authors patents people merge concat taxonomy embed embed-npu work-umap domains author-facts \
         paper-counts shares hindex patch-patents links collab stage publish all
 help:
@@ -28,6 +28,8 @@ help:
 	@echo "  corpus          OpenAlex corpus steps 01-05 (API, slow; skip if you already have the corpus)"
 	@echo "Subfields (inspection only)"
 	@echo "  subfields       cosine of each paper to the subfield prototypes (SUBFIELD_IN, SUBFIELD_OUT, SUBFIELD_DEVICE)"
+	@echo "Fields for the app"
+	@echo "  shards          shards/manifest.json: definitions, plus paper counts with SHARD_WORKS (also SHARD_SCORES, SHARD_PEOPLE)"
 	@echo "Rescue pass (OpenVINO only: Intel NPU/iGPU; KNOWN GAP, no CUDA/ROCm path yet)"
 	@echo "  rescue          all rescue-* steps in order (~2 h)"
 	@echo "  rescue-pool     R1  select rule-excluded candidates to re-screen"
@@ -217,6 +219,14 @@ SUBFIELD_DEVICE ?=   # GPU or NPU: OpenVINO, in .venv-openvino, under the MEM_CA
 subfields:
 	$(P) HF_HUB_OFFLINE=1 $(if $(SUBFIELD_DEVICE),$(NPU_CAPPED),$(PY) -u) score_subfields.py $(if $(SUBFIELD_DEVICE),--device $(strip $(SUBFIELD_DEVICE))) --input $(abspath $(SUBFIELD_IN)) --out-dir $(abspath $(SUBFIELD_OUT)) $(SUBFIELD_ARGS)
 
+# Fields, subfields and paper counts for the app (docs/METHODOLOGY.md, section 3.8). Standard library only, so no .venv is needed.
+SHARD_WORKS  ?=   # nordic_fields_works.jsonl; empty: definitions only
+SHARD_SCORES ?=   # output folder of `make subfields`: checked against the config and corpus, not exported
+SHARD_PEOPLE ?=   # people_viz.json: merged authors count once
+shards:
+	python3 pipeline/export_shards.py --out $(STAGE_DIR)/shards/manifest.json $(if $(strip $(SHARD_WORKS)),--works $(strip $(SHARD_WORKS))) \
+	  $(if $(strip $(SHARD_SCORES)),--scores $(strip $(SHARD_SCORES))) $(if $(strip $(SHARD_PEOPLE)),--people $(strip $(SHARD_PEOPLE)))
+
 # ---- SweMetrics enrichment (docs/METHODOLOGY.md, section 3.3): a broader candidate pool from the
 # OpenAlex mirror and Swepub in the SweMetrics DuckDB, gated by the same embedding classifier as the rescue pass.
 # Needs SWEMETRICS_API_KEY in .env for swe-harvest (about 1 h of queries, resumable); everything after runs locally.
@@ -318,6 +328,7 @@ publish:   # explicit: STAGE_DIR -> APP_PUBLIC (default is a sibling checkout ..
 	mkdir -p $(APP_PUBLIC)
 	cd $(STAGE_DIR) && cp people_viz.json people_taxonomy.json paper_counts_geo.json patent_links.json collaborations.json $(APP_PUBLIC)/
 	@if [ -d $(STAGE_DIR)/person_papers ]; then mkdir -p $(APP_PUBLIC)/person_papers && cp $(STAGE_DIR)/person_papers/*.json $(APP_PUBLIC)/person_papers/; fi
+	@if [ -f $(STAGE_DIR)/shards/manifest.json ]; then mkdir -p $(APP_PUBLIC)/shards && cp $(STAGE_DIR)/shards/manifest.json $(APP_PUBLIC)/shards/; fi
 
 # dedup rewrites people_viz.json (fuses split author records), then re-runs every id-keyed step, so links/collab come after it.
 # person-papers comes after dedup because the shards must match the FINAL people_viz.json.

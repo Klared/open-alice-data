@@ -93,6 +93,7 @@ make all
 | `field-corpus` | Candidates of one new field, `FIELD=photonics` or `FIELD=nanofabrication` (corpus steps 01-03; [METHODOLOGY 3.6](docs/METHODOLOGY.md)). |
 | `field` | Judge those candidates: `field-pool`, `field-embed`, `field-sample`, `field-label`, `field-train`, `field-band`. Needs an NVIDIA GPU and `EIKOS_DIR`. |
 | `fields-integrate` | Quantum corpus plus both new fields in one tagged file, `corpus/data/nordic_fields_works.jsonl`. The quantum files are only read. |
+| `shards` | `shards/manifest.json` in `STAGE_DIR`: fields and subfields for the app. `SHARD_WORKS=corpus/data/nordic_fields_works.jsonl` adds paper counts; `SHARD_SCORES` checks subfield scores; `SHARD_PEOPLE` counts merged authors once ([METHODOLOGY 3.8](docs/METHODOLOGY.md)). Not part of `all`. |
 | `split` | Write one corpus file per institution (`RESCUE=0` forces the rule-only corpus). |
 | `authors`, `patents`, `people` | Per-institution author extraction, patents, people data. |
 | `merge`, `concat` | Merge institutions into `people_viz.json`; concatenate works. |
@@ -105,7 +106,7 @@ make all
 | `collab` | `collaborations.json`. |
 | `dedup` | Duplicate-author fusion (splink), then re-run the id-keyed steps. |
 | `stage` | Copy the five JSONs to `STAGE_DIR` (default `build/data`). |
-| `publish` | Copy from `STAGE_DIR` to `APP_PUBLIC`. Never part of `all`. |
+| `publish` | Copy from `STAGE_DIR` to `APP_PUBLIC`, with `shards/manifest.json` when it exists. Never part of `all`. |
 | `work-umap` | one global 2-D UMAP over every accepted work's cached embedding (CPU, seeded, about 1 min). |
 | `person-papers` | per-person paper shards for the app's 3D explorer (triangle and UMAP positions); runs after `dedup` so they match the final `people_viz.json`. |
 | `author-facts` | OpenAlex's own researcher-level facts from the SweMetrics mirror, no API calls (`swe_author_facts.py`, then `apply_author_facts.py`): the real works count (replaces `total_papers`), `current_institution`, a fresh `global_h_index`. Runs after `dedup`; supersedes `hindex` in `all`. |

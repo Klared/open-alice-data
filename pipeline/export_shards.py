@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""Write shards/manifest.json: the fields, their subfields and paper counts, for the OpenAlice app (docs/METHODOLOGY.md, 3.8).
+
+    python export_shards.py --out manifest.json                                    # definitions only, no corpus needed
+    python export_shards.py --out manifest.json --works nordic_fields_works.jsonl  # with counts and field overlap
+
+The file holds definitions and aggregates only: no author, title or work ID. Quantum gets no counts here, because the app's
+own files are authoritative for it. `--scores DIR` checks the output of score_subfields.py against the config and the corpus
+and prints its coverage; scores are never written to the manifest. Only the standard library is used.
+
+`researchers` is the number of distinct authors with at least one counted paper at a tracked institution. It is not the
+number of profiles in the app, which need at least 4 papers. `--people people_viz.json` counts merged OpenAlex profiles once.
+"""
+
+import argparse
+import ast
+import collections
+import datetime
+import hashlib
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from build_paper_counts import _window_cutoffs, load_institution_index  # noqa: E402
+
+CONFIG = HERE.parent / "corpus" / "config" / "subfield_prototypes.json"
+QUANTUM_ANCHORS = HERE / "config" / "quantum_area_anchors.json"
+UNIVERSITIES = HERE / "universities.json"
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def read_jsonl(path):
+    """(line number, row) one at a time: the corpus does not fit in memory."""
+    with open(path, encoding="utf-8") as f:
+        for number, line in enumerate(f, 1):
+            if line.strip():
+                yield number, json.loads(line)
+
+
+def git_commit(folder):
+    try:
+        done = subprocess.run(["git", "-C", str(folder), "rev-parse", "HEAD"], capture_output=True, text=True)
+    except OSError:
+        return None
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def npy_shape(path):
+    """The shape in a .npy header, read without numpy."""
+    with open(path, "rb") as f:
+        if f.read(6) != b"\x93NUMPY":
+            raise ValueError(f"{path} is not a .npy file")
+        major = f.read(2)[0]
+        length = int.from_bytes(f.read(2 if major == 1 else 4), "little")
+        return ast.literal_eval(f.read(length).decode("utf-8" if major >= 3 else "latin1"))["shape"]
+
+
+def load_config(path):
+    """The subfield config, its prototype order and the hash of its vectors, after checking them against each other."""
+    config = read_json(path)
+    order = [s["id"] for field in config["fields"].values() for s in field]
+    if len(set(order)) != len(order):
+        raise ValueError(f"{path}: subfield ids must be unique")
+    vectors = Path(path).parent / config["vectors"]["file"]
+    digest = sha256(vectors)
+    if digest != config["vectors"]["sha256"]:
+        raise ValueError(f"{vectors} does not match the hash in the config")
+    shape = npy_shape(vectors)
+    if len(shape) != 2 or shape[0] != len(order):
+        raise ValueError(f"{vectors}: shape {shape} does not have one row for each of {len(order)} subfields")
+    return config, order, digest
+
+
+def describe(subfield):
+    out = {key: subfield[key] for key in ("id", "name", "definition")}
+    if subfield.get("children"):
+        out["children"] = [describe(child) for child in subfield["children"]]
+    return out
+
+
+def load_aliases(people_path):
+    """{merged author id: id of the person it was merged into}."""
+    return {alias: p["id"] for p in read_json(people_path)["people"] for alias in p.get("merged_from") or []}
+
+
+def count_works(works_path, known_fields, counted_fields, institutions, aliases, current_year):
+    """Counts per field, the overlap between fields, and {work id: its fields}, in one pass over the corpus.
+
+    A work is attributed as in build_paper_counts.py: once to each tracked institution on it, and once to each country of
+    those institutions. The overlap covers every work in the file, with or without a tracked institution.
+    """
+    cutoffs = _window_cutoffs(current_year)
+    works = {f: {w: {"total": 0, "by_country": collections.Counter(), "by_institution": collections.Counter()}
+                 for w in cutoffs} for f in counted_fields}
+    slots, researchers = collections.Counter(), {f: set() for f in counted_fields}
+    combinations, fields_of = collections.Counter(), {}
+
+    for number, work in read_jsonl(works_path):
+        where = f"{works_path}:{number}"
+        wid, fields = work.get("id"), work.get("fields")
+        if not wid or wid in fields_of:
+            raise ValueError(f"{where}: missing or duplicate id {wid!r}")
+        if not isinstance(fields, list) or not fields:
+            raise ValueError(f"{where}: missing `fields` list")
+        unknown = [f for f in fields if f not in known_fields]
+        if unknown:
+            raise ValueError(f"{where}: unknown field {unknown[0]!r}")
+        fields = tuple(sorted(set(fields)))
+        fields_of[wid] = fields
+        combinations["+".join(fields)] += 1
+
+        places, countries, authors, n_slots = set(), set(), set(), 0
+        for authorship in work.get("authorships") or []:
+            tracked = [i for i in authorship.get("institutions") or [] if i.get("id") in institutions]
+            if not tracked:
+                continue
+            n_slots += 1
+            places.update(institutions[i["id"]] for i in tracked)
+            countries.update(i["country_code"] for i in tracked if i.get("country_code"))
+            author = (authorship.get("author") or {}).get("id")
+            if author:
+                authors.add(aliases.get(author, author))
+        if not places:
+            continue
+        year = work.get("publication_year")
+        windows = [w for w, cutoff in cutoffs.items() if cutoff is None or (isinstance(year, int) and year >= cutoff)]
+        for field in fields:
+            if field not in works:
+                continue
+            slots[field] += n_slots
+            researchers[field] |= authors
+            for window in windows:
+                bucket = works[field][window]
+                bucket["total"] += 1
+                bucket["by_country"].update(countries)
+                bucket["by_institution"].update(places)
+
+    counts = {f: {"works": {w: {"total": b["total"], "by_country": dict(sorted(b["by_country"].items())),
+                                "by_institution": dict(sorted(b["by_institution"].items()))}
+                            for w, b in works[f].items()},
+                  "authorships": slots[f], "researchers": len(researchers[f]), "current_year": current_year}
+              for f in counted_fields}
+    overlap = {"works_total": len(fields_of), "works_by_field_combination": dict(sorted(combinations.items()))}
+    return counts, overlap, fields_of
+
+
+def check_scores(scores_dir, config, order, config_sha, vectors_sha, fields_of):
+    """Fail unless the scores belong to this config and corpus. Returns the coverage per field."""
+    manifest = read_json(Path(scores_dir) / "subfield_scores_manifest.json")
+    prototypes = manifest.get("prototypes")
+    for name, found, expected in (
+            ("prototype order", manifest.get("prototype_order"), order),
+            ("prototype version", manifest.get("prototype_version"), config["prototype_version"]),
+            ("config sha256", (manifest.get("config") or {}).get("sha256"), config_sha),
+            ("prototypes sha256", prototypes.get("sha256") if isinstance(prototypes, dict) else None, vectors_sha)):
+        if found != expected:
+            raise ValueError(f"{scores_dir}: the {name} of the scores does not match the config")
+
+    path = Path(scores_dir) / "subfield_scores.jsonl"
+    seen, scored = set(), collections.Counter()
+    for number, row in read_jsonl(path):
+        where, wid = f"{path}:{number}", row.get("id")
+        if wid in seen:
+            raise ValueError(f"{where}: duplicate id {wid!r}")
+        if wid not in fields_of:
+            raise ValueError(f"{where}: {wid!r} is not in the corpus")
+        seen.add(wid)
+        if set(row["fields"]) != set(fields_of[wid]):
+            raise ValueError(f"{where}: the fields differ from those in the corpus")
+        cosine, fields = row["cosine"], [f for f in fields_of[wid] if f in config["fields"]]
+        if (cosine is not None) != (row["status"] == "scored"):
+            raise ValueError(f"{where}: status {row['status']!r} does not fit the scores")
+        if cosine is None:
+            continue
+        if not fields or set(cosine) != {s["id"] for f in fields for s in config["fields"][f]}:
+            raise ValueError(f"{where}: the scores are not those of the subfields of {fields}")
+        if not all(type(v) in (int, float) and math.isfinite(v) and -1 <= v <= 1 for v in cosine.values()):
+            raise ValueError(f"{where}: a score is not a number between -1 and 1")
+        scored.update(fields)
+    total = collections.Counter(f for fields in fields_of.values() for f in fields)
+    return {f: {"works": total[f], "scored": scored[f]} for f in config["fields"]}
+
+
+def build_manifest(config_path=CONFIG, works=None, scores=None, people=None, current_year=None):
+    """The manifest, and the coverage of the scores when they were given."""
+    config, order, vectors_sha = load_config(config_path)
+    config_sha = sha256(config_path)
+    new_fields = list(config["fields"])
+    counts, overlap, coverage = {}, None, None
+    if works:
+        current_year = current_year or datetime.datetime.now(datetime.timezone.utc).year
+        counts, overlap, fields_of = count_works(
+            works, {"quantum", *new_fields}, new_fields, load_institution_index(read_json(UNIVERSITIES)),
+            load_aliases(people) if people else {}, current_year)
+        if scores:
+            coverage = check_scores(scores, config, order, config_sha, vectors_sha, fields_of)
+
+    quantum = [{"id": a["domain_key"], "name": a["name"]} for a in read_json(QUANTUM_ANCHORS)["areas"]]
+    return {
+        "schema_version": 1,
+        "source": {"repo": "Klared/open-alice-data", "commit": git_commit(Path(config_path).resolve().parent)},
+        "prototypes": {
+            "version": config["prototype_version"],
+            "config_sha256": config_sha,
+            "vectors_sha256": vectors_sha,
+            "encoder": {key: config["encoder"][key] for key in ("model", "revision")},
+            "order": order,
+        },
+        "fields": [
+            {"id": "quantum", "status": "available", "subfield_basis": "existing_shares", "subfields": quantum, "counts": None},
+            *({"id": f, "status": "counts_only" if works else "unavailable", "subfield_basis": "cosine_similarity",
+               "subfields": [describe(s) for s in config["fields"][f]], "counts": counts.get(f)} for f in new_fields),
+        ],
+        "overlap": overlap,
+    }, coverage
+
+
+def write_manifest(path, manifest):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--config", type=Path, default=CONFIG)
+    ap.add_argument("--works", type=Path, help="nordic_fields_works.jsonl; without it, definitions only")
+    ap.add_argument("--scores", type=Path, help="output folder of score_subfields.py, checked but not exported")
+    ap.add_argument("--people", type=Path, help="people_viz.json, to count merged authors once")
+    args = ap.parse_args()
+    if not args.works and (args.scores or args.people):
+        ap.error("--scores and --people need --works")
+    manifest, coverage = build_manifest(args.config, args.works, args.scores, args.people)
+    write_manifest(args.out, manifest)
+    print(f"Wrote {args.out}: " + ", ".join(f"{f['id']} {f['status']}" for f in manifest["fields"]))
+    for field, c in (coverage or {}).items():
+        print(f"scores checked, not exported: {field} {c['scored']} of {c['works']} works scored")
+
+
+if __name__ == "__main__":
+    main()
