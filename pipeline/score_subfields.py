@@ -14,6 +14,7 @@ rewritten after the vectors were made, so a sample of the reused vectors is also
 
 import argparse
 import collections
+import functools
 import hashlib
 import importlib.metadata
 import json
@@ -26,11 +27,12 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from build_domain_specter import MAX_LENGTH, make_embedder, reconstruct_abstract  # noqa: E402
-from embed_missing_npu import load_texts  # noqa: E402
+from embed_missing_npu import compile_buckets, embed as embed_static, load_texts, parse_buckets  # noqa: E402
 
 CONFIG = HERE.parent / "corpus" / "config" / "subfield_prototypes.json"
 PARITY_WORKS = 16
 MIN_COSINE = 0.999
+OPENVINO_BUCKETS = "128:16,256:16,512:8"
 
 
 def sha256(path):
@@ -41,12 +43,26 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def load_encoder(encoder):
+def make_openvino_embedder(path, device, buckets=OPENVINO_BUCKETS):
+    """The same CLS embeddings on the Intel NPU or iGPU, with the static shapes of embed_missing_npu.py."""
+    from transformers import AutoTokenizer
+
+    tokenizer = AutoTokenizer.from_pretrained(path)
+    compiled = compile_buckets(path, device, parse_buckets(buckets), HERE / "caches" / f"ov_{device.lower()}_blobs")
+
+    def embed(texts, desc="embedding"):
+        encoded = tokenizer(list(texts), truncation=True, max_length=MAX_LENGTH)["input_ids"]
+        return embed_static(texts, encoded, compiled, tokenizer.pad_token_id, label=desc)
+
+    return embed, tokenizer, f"openvino:{device}"
+
+
+def load_encoder(encoder, device=None):
     """The pinned snapshot from the local Hugging Face cache; nothing is downloaded."""
     from huggingface_hub import snapshot_download
 
     path = snapshot_download(encoder["model"], revision=encoder["revision"], local_files_only=True)
-    embed, tokenizer, device = make_embedder(path)
+    embed, tokenizer, device = make_openvino_embedder(path, device) if device else make_embedder(path)
     return embed, tokenizer.sep_token, device
 
 
@@ -185,7 +201,7 @@ def run(input_path, out_dir, config_path=CONFIG, default_field=None, caches=(), 
     write_atomic(ids_path, (json.dumps(subfield_ids, indent=2) + "\n").encode("utf-8"))
 
     versions = {}
-    for package in ("torch", "transformers", "numpy"):
+    for package in ("torch", "transformers", "numpy", "openvino"):
         try:
             versions[package] = importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError:
@@ -223,8 +239,10 @@ def main():
     ap.add_argument("--config", type=Path, default=CONFIG)
     ap.add_argument("--field", help="field of records that have no `fields` list")
     ap.add_argument("--cache", nargs=3, action="append", default=[], metavar=("VECTORS", "IDS", "WORKS"))
+    ap.add_argument("--device", choices=("NPU", "GPU"), help="embed with OpenVINO (default: torch on CUDA or CPU)")
     args = ap.parse_args()
-    manifest = run(args.input, args.out_dir, args.config, args.field, args.cache)
+    manifest = run(args.input, args.out_dir, args.config, args.field, args.cache,
+                   encoder_loader=functools.partial(load_encoder, device=args.device))
     print(json.dumps({"counts": manifest["counts"], "vectors": manifest["vectors"], "device": manifest["device"]}, indent=2))
 
 

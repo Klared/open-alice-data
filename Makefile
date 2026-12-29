@@ -27,7 +27,7 @@ help:
 	@echo "Corpus"
 	@echo "  corpus          OpenAlex corpus steps 01-05 (API, slow; skip if you already have the corpus)"
 	@echo "Subfields (inspection only)"
-	@echo "  subfields       cosine of each paper to the subfield prototypes (SUBFIELD_IN, SUBFIELD_OUT, SUBFIELD_ARGS)"
+	@echo "  subfields       cosine of each paper to the subfield prototypes (SUBFIELD_IN, SUBFIELD_OUT, SUBFIELD_DEVICE)"
 	@echo "Rescue pass (OpenVINO only: Intel NPU/iGPU; KNOWN GAP, no CUDA/ROCm path yet)"
 	@echo "  rescue          all rescue-* steps in order (~2 h)"
 	@echo "  rescue-pool     R1  select rule-excluded candidates to re-screen"
@@ -213,8 +213,9 @@ fields-integrate:
 SUBFIELD_IN  ?= corpus/data/nordic_fields_works.jsonl
 SUBFIELD_OUT ?= corpus/data/subfields
 SUBFIELD_ARGS ?=
+SUBFIELD_DEVICE ?=   # GPU or NPU: OpenVINO, in .venv-openvino, under the MEM_CAP memory cap
 subfields:
-	$(P) HF_HUB_OFFLINE=1 $(PY) -u score_subfields.py --input $(abspath $(SUBFIELD_IN)) --out-dir $(abspath $(SUBFIELD_OUT)) $(SUBFIELD_ARGS)
+	$(P) HF_HUB_OFFLINE=1 $(if $(SUBFIELD_DEVICE),$(NPU_CAPPED),$(PY) -u) score_subfields.py $(if $(SUBFIELD_DEVICE),--device $(strip $(SUBFIELD_DEVICE))) --input $(abspath $(SUBFIELD_IN)) --out-dir $(abspath $(SUBFIELD_OUT)) $(SUBFIELD_ARGS)
 
 # ---- SweMetrics enrichment (docs/METHODOLOGY.md, section 3.3): a broader candidate pool from the
 # OpenAlex mirror and Swepub in the SweMetrics DuckDB, gated by the same embedding classifier as the rescue pass.

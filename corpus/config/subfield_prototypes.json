@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "prototype_version": "1.0.0",
+  "prototype_version": "1.1.0",
   "note": "Working OpenAlice categories for inspecting papers, not a standard scientific taxonomy. They overlap on purpose. Scores never decide whether a paper is admitted to a field. A subfield's prototype is built from its anchors only; name and definition are documentation. Raise prototype_version when anchors, IDs or the encoder change.",
   "encoder": {
     "model": "BAAI/bge-large-en-v1.5",
@@ -22,12 +22,13 @@
       {
         "id": "photonics.imaging",
         "name": "Imaging",
-        "definition": "Forming images with light: microscopy, optical tomography and computational imaging.",
+        "definition": "Forming images with light: microscopy, optical tomography, computational imaging, cameras and displays.",
         "anchors": [
-          "Optical imaging: forming pictures of objects, tissues and materials with light.",
+          "Optical imaging: forming, capturing or displaying pictures with light.",
           "Optical microscopy: fluorescence, confocal, multiphoton, near-field and super-resolution microscopes and their contrast mechanisms.",
           "Optical tomography and biomedical imaging: optical coherence tomography, diffuse optical tomography, photoacoustic imaging.",
-          "Computational imaging: image reconstruction from optical measurements, digital holography, phase retrieval, single-pixel and lensless imaging."
+          "Computational imaging: image reconstruction from optical measurements, digital holography, phase retrieval, single-pixel and lensless imaging.",
+          "Cameras, image sensors and displays: infrared focal plane arrays, projection and head-mounted displays, imaging optics design."
         ]
       },
       {
@@ -37,8 +38,9 @@
         "anchors": [
           "Optical sensing and metrology: using light to detect and precisely measure physical, chemical and biological quantities.",
           "Interferometry: measuring displacement, phase, refractive index and surface shape from optical interference.",
-          "Optical spectroscopy: identifying and quantifying substances from their absorption, emission or Raman spectra, frequency combs.",
-          "Fibre and waveguide sensors: fibre Bragg gratings, distributed temperature and strain sensing, plasmonic and resonant biosensors."
+          "Optical spectroscopy as a measurement: photoluminescence, time-resolved, absorption and Raman spectroscopy used to investigate excitons, carrier dynamics, energy transfer and material properties.",
+          "Fibre and waveguide sensors: fibre Bragg gratings, distributed temperature and strain sensing, plasmonic and resonant biosensors.",
+          "Luminescence studies of semiconductors, quantum dots, molecules and two-dimensional materials: emission spectra, lifetimes and pump-probe measurements."
         ]
       },
       {
@@ -62,7 +64,8 @@
           "Deposition and growth: processes that add material to build thin films and nanostructures.",
           "Thin film deposition by sputtering, evaporation, chemical vapour deposition and solution methods, and how process conditions set film properties.",
           "Atomic layer deposition: precursors, surface reactions, growth per cycle, conformal coating and area-selective deposition.",
-          "Epitaxy and crystal growth: molecular beam epitaxy, metalorganic vapour phase epitaxy, heteroepitaxial layers and nanowire growth."
+          "Epitaxy and crystal growth: molecular beam epitaxy, metalorganic vapour phase epitaxy, heteroepitaxial layers and nanowire growth.",
+          "Growth studies: how deposition conditions, ion bombardment, substrate and precursors determine the nucleation, microstructure and quality of grown layers and nanocrystals."
         ]
       },
       {
@@ -73,7 +76,8 @@
           "Patterning and pattern transfer: defining small features by lithography and transferring them into materials by etching or lift-off.",
           "Lithography: electron beam lithography, nanoimprint lithography, optical and extreme ultraviolet lithography, proximity effects and overlay.",
           "Resists: chemistry, exposure, development, resolution and line edge roughness of lithographic resists and underlayers.",
-          "Etching: plasma and reactive ion etching, wet chemical etching, atomic layer etching, etch selectivity and anisotropy."
+          "Etching: plasma and reactive ion etching, wet chemical etching, atomic layer etching, etch selectivity and anisotropy.",
+          "Direct structuring of surfaces: focused ion beam milling, laser structuring, micromachining and replication of micro- and nanopatterns."
         ]
       },
       {
@@ -81,10 +85,11 @@
         "name": "Characterization & Metrology",
         "definition": "Measuring what was fabricated: thin film metrology, defect inspection and surface analysis.",
         "anchors": [
-          "Characterization and metrology for fabrication: measuring the dimensions, composition, structure and quality of films and patterned structures.",
-          "Thin film metrology: ellipsometry, reflectometry, X-ray reflectivity and measurement of film thickness and uniformity.",
-          "Defect inspection and process control: detecting particles, pattern defects and critical dimension errors on wafers.",
-          "Surface and interface analysis: photoelectron spectroscopy, secondary ion mass spectrometry, scanning probe and electron microscopy."
+          "Materials characterization and metrology: a study that measures and analyses the structure, composition and properties of a material or surface.",
+          "Thin film and dimensional metrology: ellipsometry, reflectometry, X-ray diffraction and reflectivity, measuring thickness, roughness and uniformity.",
+          "Defect analysis and inspection: identifying defects, dislocations, contamination and dimension errors.",
+          "Surface and interface analysis: photoelectron spectroscopy, scanning tunnelling and atomic force microscopy, transmission electron microscopy of surfaces, interfaces and adsorbed molecules.",
+          "We investigate and characterize the microstructure, morphology, crystal quality, defects and electrical or optical properties of samples by microscopy, diffraction and spectroscopy."
         ]
       },
       {

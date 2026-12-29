@@ -186,9 +186,23 @@ Photonics and nanofabrication papers can also be scored against a few subfields.
 
 **Method.** `corpus/config/subfield_prototypes.json` gives each subfield a stable ID, a definition and a few anchor sentences. The anchors and the papers (title and abstract) are embedded with the same model as elsewhere (bge-large-en-v1.5, at a pinned revision). A subfield's prototype is the average of its anchor vectors, and a paper's score is the cosine similarity between its vector and that prototype. Each score is computed on its own. It is not a probability, there is no threshold and no top label.
 
-**Running it.** `make subfields` reads `corpus/data/nordic_fields_works.jsonl` and writes scores, prototypes and a manifest to `corpus/data/subfields/`. It runs without a GPU, though a whole corpus takes much longer on a CPU. Vectors that `make field-embed` already stored can be reused with `SUBFIELD_ARGS="--cache VECTORS IDS WORKS"` (absolute paths; once per field). A stored vector is used only if the paper's text in `WORKS` equals its current text, and a sample is embedded again as a check; a `WORKS` file rewritten after the vectors were made can still go unnoticed. A paper with no title and abstract, or no photonics or nanofabrication field, gets a status and no scores, and a title-only paper is marked as such. Tests: `python -m unittest discover -s pipeline/tests`.
+**Running it.** `make subfields` reads `corpus/data/nordic_fields_works.jsonl` and writes scores, prototypes and a manifest to `corpus/data/subfields/`. It runs on a CPU, but `SUBFIELD_DEVICE=GPU` (an Intel iGPU through OpenVINO, `make setup-openvino`) is far faster: 43 against 1 papers per second on the laptop tested, with matching vectors on 64 papers (cosine 1.00000). The NPU of that laptop failed to compile the model. Vectors that `make field-embed` already stored can be reused with `SUBFIELD_ARGS="--cache VECTORS IDS WORKS"` (absolute paths; once per field). A stored vector is used only if the paper's text in `WORKS` equals its current text, and a sample is embedded again as a check; a `WORKS` file rewritten after the vectors were made can still go unnoticed. A paper with no title and abstract, or no photonics or nanofabrication field, gets a status and no scores, and a title-only paper is marked as such. Tests: `python -m unittest discover -s pipeline/tests`.
 
-**What a small run shows.** `docs/validation/subfields/` holds 17 real papers picked by hand from the Section 3.6 samples, whose abstracts are cut at 1,400 characters, with their scores. Most land highest where one would expect, and several score high on two subfields. The values sit close together (about 0.55 to 0.80), so only differences of some size mean much, and scores of different subfields are not on a common calibrated scale. A paper on surface spectroscopy of an on-surface reaction scores higher for Deposition & Growth than for Characterization & Metrology. No accuracy has been measured.
+**How well it ranks.** The anchor wording was tuned (the model itself was not trained) against two Sonnet raters who tagged 160 papers per field, seeing the category definitions but no scores. A paper counts for a subfield when both raters tag it and against when neither does. The measure is the ROC AUC of the score: 1 ranks every tagged paper above every untagged one, 0.5 is chance. Three rounds used 100 papers per field, and the other 60 were scored once, with the first and the final anchors.
+
+| Subfield | Holdout AUC, first | Holdout AUC, final | Tagged by both / judged |
+| --- | ---: | ---: | ---: |
+| Communication | 0.94 | 0.94 | 6 / 59 |
+| Imaging | 0.98 | 0.99 | 2 / 60 |
+| Sensing & Metrology | 0.82 | 0.77 | 10 / 57 |
+| Materials Processing | 0.92 | 0.92 | 3 / 58 |
+| Deposition & Growth | 0.92 | 0.92 | 27 / 54 |
+| Patterning & Pattern Transfer | 0.89 | 0.92 | 21 / 54 |
+| Characterization & Metrology | 0.57 | 0.71 | 16 / 51 |
+| Integration & Packaging | 0.97 | 0.97 | 7 / 56 |
+| **Mean** | **0.88** | **0.89** | |
+
+Characterization & Metrology remains weak, and Sensing & Metrology did worse on the holdout although it improved in tuning (0.70 to 0.76). With so few tagged papers in several subfields these figures are rough. The raters are language models, not domain experts. Scores still sit close together and are not comparable across subfields as probabilities. The files are in `docs/validation/subfields/`.
 
 ## 4. Why two builds differ
 
