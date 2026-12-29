@@ -75,12 +75,13 @@ class ExportShards(unittest.TestCase):
         manifest = json.loads(text)
         self.assertEqual(text, json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
         self.assertEqual([p.name for p in out.parent.iterdir()], ["manifest.json"])
-        self.assertEqual(list(manifest), ["schema_version", "source", "prototypes", "fields", "overlap"])
+        self.assertEqual(list(manifest), ["schema_version", "source", "prototypes", "fields", "institutions", "overlap"])
         self.assertEqual([(f["id"], f["status"], f["subfield_basis"], f["counts"]) for f in manifest["fields"]], [
             ("quantum", "available", "existing_shares", None),
             ("photonics", "unavailable", "cosine_similarity", None),
             ("nanofabrication", "unavailable", "cosine_similarity", None)])
         self.assertIsNone(manifest["overlap"])
+        self.assertIsNone(manifest["institutions"])
         quantum, *new = manifest["fields"]
         self.assertEqual([s["id"] for s in quantum["subfields"]], ["computing", "communication", "sensing"])
         self.assertEqual([s["id"] for f in new for s in f["subfields"]], manifest["prototypes"]["order"])
@@ -107,6 +108,7 @@ class ExportShards(unittest.TestCase):
         self.assertEqual(photonics["works"]["all"], {
             "total": 2, "by_country": {"DK": 1, "SE": 2}, "by_institution": {A["label"]: 2, B["label"]: 1}})
         self.assertEqual((photonics["authorships"], photonics["researchers"]), (3, 2))
+        self.assertEqual(manifest["institutions"], {A["label"]: "SE", B["label"]: "DK"})
         self.assertEqual(fields["nanofabrication"]["counts"]["works"]["all"]["total"], 1)
         self.assertEqual((fields["quantum"]["status"], fields["quantum"]["counts"]), ("available", None))
         self.assertEqual({fields[f]["status"] for f in ("photonics", "nanofabrication")}, {"counts_only"})

@@ -231,6 +231,7 @@ Photonics and nanofabrication papers can also be scored against a few subfields.
 - *Authorships*: author positions on those papers at a tracked institution.
 - *Researchers*: distinct authors behind those authorships. With `SHARD_PEOPLE` (`people_viz.json`), OpenAlex profiles that were merged count as one person; that file covers the quantum build, so duplicates found only in the new fields remain.
 - *Profiles*: the researchers the app would show, per country and institution. As in Section 3.4, they need at least 4 papers of the field written at one tracked institution, and each person counts once, at the institution with most of them. A person is active in a period when the last paper of the field that names both them and that institution falls in it. Run on the quantum corpus, these rules give 9,160 researchers against 9,164 in the app, and stay within 1% of it for the last 5 and 10 years.
+- *Institutions*: the country of each institution in the counts, so that the app can place them on its map.
 - *Overlap*: papers per combination of fields. This covers every paper in the corpus file, including those without a tracked institution, so it adds up to more than the counts above.
 
 Quantum gets no counts here, because the app's own files are authoritative for it. `SHARD_SCORES` checks that the subfield scores of Section 3.7 belong to this config and corpus, and prints how many papers have them. Scores, thresholds and subfield memberships are never written to the file, and neither are names, titles, or author and paper IDs.

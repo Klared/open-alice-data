@@ -121,7 +121,7 @@ def count_profiles(tallies, last_year, country_of, cutoffs):
 
 
 def count_works(works_path, known_fields, counted_fields, institutions, aliases, current_year):
-    """Counts per field, the overlap between fields, and {work id: its fields}, in one pass over the corpus.
+    """Counts per field, the overlap between fields, {work id: its fields} and {institution: country}, in one pass.
 
     A work is attributed as in build_paper_counts.py: once to each tracked institution on it, and once to each country of
     those institutions. The overlap covers every work in the file, with or without a tracked institution.
@@ -190,7 +190,8 @@ def count_works(works_path, known_fields, counted_fields, institutions, aliases,
                   "profiles": count_profiles(tallies[f], last_year[f], country_of, cutoffs), "current_year": current_year}
               for f in counted_fields}
     overlap = {"works_total": len(fields_of), "works_by_field_combination": dict(sorted(combinations.items()))}
-    return counts, overlap, fields_of
+    named = set().union(*(c["works"]["all"]["by_institution"] for c in counts.values()))
+    return counts, overlap, fields_of, {label: cc for label, cc in sorted(country_of.items()) if label in named}
 
 
 def check_scores(scores_dir, config, order, config_sha, vectors_sha, fields_of):
@@ -235,10 +236,10 @@ def build_manifest(config_path=CONFIG, works=None, scores=None, people=None, cur
     config, order, vectors_sha = load_config(config_path)
     config_sha = sha256(config_path)
     new_fields = list(config["fields"])
-    counts, overlap, coverage = {}, None, None
+    counts, overlap, coverage, institutions = {}, None, None, None
     if works:
         current_year = current_year or datetime.datetime.now(datetime.timezone.utc).year
-        counts, overlap, fields_of = count_works(
+        counts, overlap, fields_of, institutions = count_works(
             works, {"quantum", *new_fields}, new_fields, load_institution_index(read_json(UNIVERSITIES)),
             load_aliases(people) if people else {}, current_year)
         if scores:
@@ -260,6 +261,7 @@ def build_manifest(config_path=CONFIG, works=None, scores=None, people=None, cur
             *({"id": f, "status": "counts_only" if works else "unavailable", "subfield_basis": "cosine_similarity",
                "subfields": [describe(s) for s in config["fields"][f]], "counts": counts.get(f)} for f in new_fields),
         ],
+        "institutions": institutions,
         "overlap": overlap,
     }, coverage
 
