@@ -2,9 +2,9 @@
 """Write the researchers of photonics and nanofabrication for the OpenAlice app (docs/METHODOLOGY.md, 3.9).
 
     python export_field_people.py --works nordic_fields_works.jsonl --scores DIR --people people_viz.json \\
-        --manifest shards/manifest.json --out APP/public/data/fields
+        --manifest shards/manifest.json --topics openalex_topics_snapshot.jsonl --out APP/public/data/fields
 
-For each field: people.json, collaborations.json and person_papers/NN.json, in the shape of src/types/fieldPeople.ts of the
+For each field: people.json, taxonomy.json, collaborations.json and person_papers/NN.json, in the shape of src/types/fieldPeople.ts of the
 app. The files hold names, so they must stay out of git. Who counts, where and when is decided as in export_shards.py, and
 the export fails unless its people add up to every `profiles` total of the manifest. null means "not known", never zero.
 Only the standard library is used, and the corpus is read as a stream.
@@ -23,6 +23,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import export_shards as shards  # noqa: E402
 from build_collaborations import TOP_N  # noqa: E402
+from build_taxonomy_data import (  # noqa: E402
+    build_tax_levels, build_tree, extract_topic_entries, greedy_path, prune_paths)
 from build_paper_counts import _window_cutoffs, load_institution_index  # noqa: E402
 from build_people_data import (  # noqa: E402
     APPLIED_TERMS, DEFAULT_CONFIDENCE_K, THEORY_TERMS, _word_re, builder_thinker_heuristic, h_index, quantum_share_score,
@@ -46,6 +48,7 @@ class Paper:
     terms: str  # the Builder and Thinker words of the title and abstract, all that the y axis needs
     topic: str | None
     topics: tuple
+    disciplines: tuple  # (OpenAlex field, subfield, topic, weight) of each topic
     authorships: list  # (author id or None, name, ORCID, tracked universities, {institution name: university or None})
 
 
@@ -59,7 +62,66 @@ def lexicon_terms(work):
     return " ".join(t for t in _word_re.findall(text) if t in APPLIED_TERMS or t in THEORY_TERMS)
 
 
-def load_papers(works_path, fields, institutions):
+def load_topics(path):
+    """{topic id: its name, subfield and field} from the snapshot of 01_snapshot_openalex_topics.py."""
+    return {t["id"]: {k: {"display_name": t[k]["display_name"]} if k != "display_name" else t[k]
+                      for k in ("display_name", "subfield", "field")} for _, t in shards.read_jsonl(path)}
+
+
+def disciplines_of(work, topics):
+    """The topics of a paper with their weights, as in the Quantum tree, each under the parents the snapshot gives it.
+
+    Papers downloaded at different times can put one topic under different parents. A topic the snapshot lacks keeps its own.
+    """
+    def placed(topic):
+        return {**topic, **topics.get(topic.get("id"), {})}
+    primary = work.get("primary_topic")
+    return tuple(extract_topic_entries({"topics": [placed(t) for t in work.get("topics") or []],
+                                        "primary_topic": placed(primary) if primary else None}))
+
+
+def topic_coverage(works_path, field, topics):
+    """What the papers of a field say about their topics, and how much the snapshot changed."""
+    count, seen = collections.Counter(), set()
+    for work in shards.read_field_works(works_path, [field]):
+        own = work.get("topics") or ([work["primary_topic"]] if work.get("primary_topic") else [])
+        count["papers"] += 1
+        count["papers_with_primary_topic"] += bool(work.get("primary_topic"))
+        count["papers_without_topics"] += not disciplines_of(work, topics)
+        for topic in own:
+            seen.add(topic.get("id"))
+            count["topic_entries"] += 1
+            known = topics.get(topic.get("id"))
+            count["entries_not_in_snapshot"] += known is None
+            count["entries_moved_by_snapshot"] += known is not None and any(
+                (topic.get(k) or {}).get("display_name") != known[k]["display_name"] for k in ("subfield", "field"))
+    keys = ("papers", "papers_with_primary_topic", "papers_without_topics", "topic_entries", "entries_not_in_snapshot",
+            "entries_moved_by_snapshot")
+    return {**{k: count[k] for k in keys}, "distinct_topics": len(seen)}
+
+
+def build_taxonomy(name, papers_of, members, cutoffs):
+    """The tree of OpenAlex fields, subfields and topics, and everyone's one path in it, by the rules of the Quantum tree."""
+    weights, raw = {}, {}
+    for person, papers in papers_of.items():
+        macro_w, meso_w, micro_w = weights[person] = [collections.defaultdict(float) for _ in range(3)]
+        for macro, meso, micro, w in (entry for paper in papers for entry in paper.disciplines):
+            macro_w[macro] += w
+            if meso:
+                meso_w[macro, meso] += w
+                if micro:
+                    micro_w[macro, meso, micro] += w
+        raw[person] = greedy_path(macro_w, meso_w, micro_w)
+    paths = prune_paths(raw)
+    return build_tree(name, paths), {person: {
+        "tax_path": paths[person], "tax_levels": build_tax_levels(paths[person], *weights[person]),
+        "tax_evidence": sum(bool(p.disciplines) for p in papers_of[person]),
+        "in_subfields": {w: sum(bool(members[p.id]) and in_window(p.year, c) for p in papers_of[person])
+                         for w, c in cutoffs.items()},
+    } for person in papers_of}
+
+
+def load_papers(works_path, fields, institutions, topics):
     """The papers of `fields`, without their abstracts, which would not fit."""
     papers = []
     for work in shards.read_field_works(works_path, fields):
@@ -75,7 +137,8 @@ def load_papers(works_path, fields, institutions):
             work["id"], tuple(work["fields"]), year if isinstance(year, int) else None, work.get("cited_by_count") or 0,
             len(authorships), (work.get("display_name") or "").strip(), (work.get("doi") or "").replace("https://doi.org/", ""),
             lexicon_terms(work), (work.get("primary_topic") or {}).get("display_name"),
-            tuple(t["display_name"] for t in work.get("topics") or [] if t.get("display_name")), authorships))
+            tuple(t["display_name"] for t in work.get("topics") or [] if t.get("display_name")),
+            disciplines_of(work, topics), authorships))
     return papers
 
 
@@ -298,7 +361,7 @@ def write_json(path, value):
     tmp.replace(path)
 
 
-def export(works, scores, people_path, manifest_path, out, config_path=shards.CONFIG, membership=shards.MEMBERSHIP):
+def export(works, scores, people_path, manifest_path, topics_path, out, config_path=shards.CONFIG, membership=shards.MEMBERSHIP):
     """Write the files of every field and return a report without names."""
     config, order, vectors_sha = shards.load_config(config_path)
     policy = shards.load_policy(membership, config, order, vectors_sha)
@@ -312,7 +375,8 @@ def export(works, scores, people_path, manifest_path, out, config_path=shards.CO
     fields, institutions = list(config["fields"]), load_institution_index(shards.read_json(shards.UNIVERSITIES))
     aliases, merges = shards.orcid_aliases(shards.read_field_works(works, fields), fields, institutions,
                                            shards.load_aliases(people_path), quantum)
-    papers = load_papers(works, fields, institutions)
+    topics, topics_sha = load_topics(topics_path), file_sha256(topics_path)
+    papers = load_papers(works, fields, institutions, topics)
     members = shards.load_memberships(scores, policy)
     cosines, with_abstract = load_cosines(scores)
 
@@ -327,23 +391,30 @@ def export(works, scores, people_path, manifest_path, out, config_path=shards.CO
         coverage = {key: sum(p[key] is not None for p in people) for key in OPTIONAL}
         coverage.update({f"mix.{w}": sum(p["mix"][w] is not None for p in people) for w in cutoffs})
         coverage.update({f"affinity.{sid}": sum(p["subfields"][sid]["affinity"] is not None for p in people) for sid in sids})
+        head = {"schema_version": 1, "field": field,
+                "generated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+                "source": {"repo": "Klared/open-alice-data", "commit": shards.git_commit(HERE)},
+                "works_sha256": works_sha, "scores_sha256": scores_sha}
+        tree, places = build_taxonomy(field, papers_of, mine, cutoffs)
+        lengths = collections.Counter(len(p["tax_path"]) for p in places.values())
+        found = topic_coverage(works, field, topics)
+        found["people_by_levels"] = {str(n): lengths[n] for n in range(4)}
         built[field] = ({
-            "schema_version": 1, "field": field,
-            "generated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-            "source": {"repo": "Klared/open-alice-data", "commit": shards.git_commit(HERE)},
-            "works_sha256": works_sha, "scores_sha256": scores_sha,
+            **head,
             "membership": {k: policy[k] for k in ("policy", "version", "provisional", "prototype_version")},
             "current_year": counts["current_year"], "min_works": shards.MIN_WORKS, "subfield_order": sids,
             "coverage": coverage, "people": people,
-        }, build_collaborations(people, papers_of, aliases), build_paper_shards(papers_of, mine, sids, with_abstract))
+        }, build_collaborations(people, papers_of, aliases), build_paper_shards(papers_of, mine, sids, with_abstract),
+            {**head, "topics_sha256": topics_sha, "coverage": found, "taxonomy": tree, "people": places})
         report["fields"][field] = {"people": len(people), "in_quantum": sum(p["in_quantum"] for p in people),
-                                   "manifest_cells_checked": cells, "coverage": coverage}
+                                   "manifest_cells_checked": cells, "coverage": coverage, "topics": found}
     # Nothing is written until every field agrees with the manifest.
-    for field, (people, collaborations, paper_shards) in built.items():
+    for field, (people, collaborations, paper_shards, taxonomy) in built.items():
         folder = Path(out) / field
         for i, shard in enumerate(paper_shards):
             write_json(folder / "person_papers" / f"{i:02d}.json", shard)
         write_json(folder / "collaborations.json", collaborations)
+        write_json(folder / "taxonomy.json", taxonomy)
         write_json(folder / "people.json", people)
     return report
 
@@ -354,9 +425,10 @@ def main():
     ap.add_argument("--scores", type=Path, required=True, help="output folder of score_subfields.py")
     ap.add_argument("--people", type=Path, required=True, help="people_viz.json: merged authors and facts on whole careers")
     ap.add_argument("--manifest", type=Path, required=True, help="manifest.json of export_shards.py, made from the same files")
+    ap.add_argument("--topics", type=Path, required=True, help="openalex_topics_snapshot.jsonl: where each topic belongs")
     ap.add_argument("--out", type=Path, required=True, help="folder that gets one folder per field")
     args = ap.parse_args()
-    print(json.dumps(export(args.works, args.scores, args.people, args.manifest, args.out), indent=2))
+    print(json.dumps(export(args.works, args.scores, args.people, args.manifest, args.topics, args.out), indent=2))
 
 
 if __name__ == "__main__":

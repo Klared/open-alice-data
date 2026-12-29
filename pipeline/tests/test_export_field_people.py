@@ -30,6 +30,16 @@ def author_id(number):
     return f"https://openalex.org/A{number}"
 
 
+def topic(name, subfield, field, score=0.9):
+    return {"id": f"https://openalex.org/T{name}", "display_name": name, "score": score,
+            "subfield": {"display_name": subfield}, "field": {"display_name": field}}
+
+
+LASERS = topic("Lasers", "Optics", "Physics")
+FIBRES = topic("Fibres", "Optics", "Physics")
+CELLS = topic("Cells", "Biology", "Life")
+
+
 def slot(number, *places, name=None, orcid=None):
     return {"author": {"id": author_id(number), "display_name": name or f"Test Person{number}",
                        "orcid": orcid and f"https://orcid.org/{orcid}"}, "institutions": list(places)}
@@ -41,8 +51,9 @@ class ExportFieldPeople(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name)
         self.works, self.scores = [], []
+        self.snapshot = [LASERS, FIBRES, CELLS]
 
-    def paper(self, *authorships, subfields=(), fields=("photonics",), year=YEAR, words="plain words", title="A title", cites=0):
+    def paper(self, *authorships, subfields=(), fields=("photonics",), year=YEAR, words="plain words", title="A title", cites=0, topics=None):
         number = len(self.works) + 1
         wid = f"https://openalex.org/W{number}"
         self.works.append({
@@ -50,6 +61,8 @@ class ExportFieldPeople(unittest.TestCase):
             "doi": f"https://doi.org/10.0/{number}", "authorships": list(authorships),
             "abstract_inverted_index": {w: [i] for i, w in enumerate(words.split())} if words else None,
             "primary_topic": {"display_name": "Topic one"}, "topics": [{"display_name": "Topic one"}, {"display_name": "Topic two"}]})
+        if topics is not None:
+            self.works[-1].update(topics=topics, primary_topic=topics[0] if topics else None)
         cosine = {sid: IN if sid in subfields else OUT for f, sids in (("photonics", SIDS), ("nanofabrication", NANO))
                   if f in fields for sid in sids}
         self.scores.append({"id": wid, "text_basis": "title_abstract" if words else "title_only", "fields": list(fields),
@@ -76,14 +89,16 @@ class ExportFieldPeople(unittest.TestCase):
         self.people_path = self.write("people_viz.json", {"people": list(quantum)})
         manifest, _ = shards.build_manifest(works=self.works_path, scores=self.dir, people=self.people_path, current_year=YEAR)
         self.manifest_path = self.write("manifest.json", manifest)
+        self.topics_path = self.write("topics.jsonl", self.snapshot, lines=True)
 
     def export(self, quantum=(), field="photonics"):
         self.prepare(quantum)
-        self.report = people_export.export(self.works_path, self.dir, self.people_path, self.manifest_path, self.dir / "out")
+        self.report = people_export.export(self.works_path, self.dir, self.people_path, self.manifest_path, self.topics_path, self.dir / "out")
         folder = self.dir / "out" / field
         self.collaborations = shards.read_json(folder / "collaborations.json")
         self.rows = {k: v for path in (folder / "person_papers").iterdir() for k, v in shards.read_json(path).items()}
         self.file = shards.read_json(folder / "people.json")
+        self.taxonomy = shards.read_json(folder / "taxonomy.json")
         return {int(p["id"].rsplit("/A", 1)[1]): p for p in self.file["people"]}
 
     def test_four_papers_at_one_institution_make_a_person_and_ties_go_to_the_first_name(self):
@@ -235,6 +250,64 @@ class ExportFieldPeople(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in folder.iterdir()), [f"{i:02d}.json" for i in range(64)])
         self.assertEqual(list(shards.read_json(folder / "01.json")), [author_id(65)])
 
+    def test_everyone_has_one_path_by_the_weights_of_all_topics_of_their_papers(self):
+        for number in (1, 2):
+            self.papers(3, slot(number, AT_A), topics=[LASERS, FIBRES, CELLS])
+            self.paper(slot(number, AT_A), topics=[LASERS])
+        people = self.export()
+        self.assertEqual(sorted(self.taxonomy["people"]), sorted(p["id"] for p in people.values()))
+        mine = self.taxonomy["people"][author_id(1)]
+        self.assertEqual(mine["tax_path"], ["Physics", "Optics", "Lasers"])
+        self.assertEqual([(v["level"], v["share"]) for v in mine["tax_levels"]], [("macro", 0.7), ("meso", 1.0), ("micro", 0.5714)])
+        self.assertEqual(mine["tax_evidence"], 4)
+        self.assertEqual(self.taxonomy["taxonomy"], {"name": "photonics", "children": [
+            {"name": "Physics", "level": "macro", "count": 2, "children": [
+                {"name": "Optics", "level": "meso", "count": 2, "children": [{"name": "Lasers", "level": "micro", "count": 2}]}]}]})
+
+    def test_the_snapshot_decides_where_a_topic_belongs(self):
+        moved = {**LASERS, "subfield": {"display_name": "Old"}, "field": {"display_name": "Older"}}
+        unknown = topic("Unlisted", "Somewhere", "Else", score=0.1)
+        for number in (1, 2):
+            self.papers(2, slot(number, AT_A), topics=[moved, unknown])
+            self.papers(2, slot(number, AT_A), topics=[LASERS])
+        self.export()
+        mine = self.taxonomy["people"][author_id(1)]
+        self.assertEqual(mine["tax_path"], ["Physics", "Optics", "Lasers"])
+        self.assertLess(mine["tax_levels"][0]["share"], 1)  # the topic the snapshot lacks still counts, where the paper has it
+        coverage = self.taxonomy["coverage"]
+        self.assertEqual({k: coverage[k] for k in ("topic_entries", "entries_moved_by_snapshot", "entries_not_in_snapshot", "distinct_topics")},
+                         {"topic_entries": 12, "entries_moved_by_snapshot": 4, "entries_not_in_snapshot": 4, "distinct_topics": 2})
+
+    def test_topics_and_subfields_of_one_person_are_left_out_of_the_tree(self):
+        self.papers(4, slot(1, AT_A), topics=[LASERS])
+        self.papers(4, slot(2, AT_A), topics=[FIBRES])
+        self.papers(4, slot(3, AT_A), topics=[CELLS])
+        self.export()
+        self.assertEqual([self.taxonomy["people"][author_id(n)]["tax_path"] for n in (1, 2, 3)],
+                         [["Physics", "Optics"], ["Physics", "Optics"], ["Life"]])
+        self.assertEqual(self.taxonomy["coverage"]["people_by_levels"], {"0": 0, "1": 1, "2": 2, "3": 0})
+
+    def test_papers_without_topics_are_reported_and_leave_no_invented_place(self):
+        self.papers(4, slot(1, AT_A), topics=[], subfields=[COMM])
+        self.papers(3, slot(2, AT_A), topics=[LASERS], year=2010)
+        self.papers(1, slot(2, AT_A), topics=[], subfields=[COMM, IMAGING])
+        self.export()
+        nobody, some = (self.taxonomy["people"][author_id(n)] for n in (1, 2))
+        self.assertEqual((nobody["tax_path"], nobody["tax_levels"], nobody["tax_evidence"]), ([], [], 0))
+        self.assertEqual((some["tax_path"], some["tax_evidence"]), (["Physics"], 3))
+        self.assertEqual(some["in_subfields"], {"all": 1, "last5": 1, "last10": 1})
+        self.assertEqual((self.taxonomy["coverage"]["papers"], self.taxonomy["coverage"]["papers_without_topics"]), (8, 5))
+        self.assertEqual(self.taxonomy["coverage"]["people_by_levels"], {"0": 1, "1": 1, "2": 0, "3": 0})
+
+    def test_a_paper_counts_once_for_a_person_with_two_merged_profiles(self):
+        ids = [slot(1, AT_A, name="Ann Berg", orcid="1"), slot(2, AT_A, name="A. Berg", orcid="1")]
+        self.papers(5, *ids, topics=[LASERS])
+        self.papers(1, ids[0], topics=[CELLS])
+        self.papers(1, ids[1], topics=[CELLS])
+        self.export()
+        (mine,) = self.taxonomy["people"].values()
+        self.assertEqual((mine["tax_evidence"], mine["tax_levels"][0]["share"]), (7, 0.7143))
+
     def test_nothing_is_written_when_a_total_differs_from_the_manifest(self):
         self.papers(4, slot(1, AT_A))
         self.prepare()
@@ -243,7 +316,7 @@ class ExportFieldPeople(unittest.TestCase):
         counts["subfields"][COMM]["profiles"]["last5"]["by_country"]["SE"] = 1
         self.write("manifest.json", manifest)
         with self.assertRaisesRegex(ValueError, r"1 totals differ .* last5 / by_country / SE: None here, 1"):
-            people_export.export(self.works_path, self.dir, self.people_path, self.manifest_path, self.dir / "out")
+            people_export.export(self.works_path, self.dir, self.people_path, self.manifest_path, self.topics_path, self.dir / "out")
         self.assertFalse((self.dir / "out").exists())
 
     def test_scores_of_another_corpus_are_refused(self):
@@ -251,7 +324,7 @@ class ExportFieldPeople(unittest.TestCase):
         self.prepare()
         self.write("works.jsonl", self.works[:3], lines=True)
         with self.assertRaisesRegex(ValueError, "another corpus"):
-            people_export.export(self.works_path, self.dir, self.people_path, self.manifest_path, self.dir / "out")
+            people_export.export(self.works_path, self.dir, self.people_path, self.manifest_path, self.topics_path, self.dir / "out")
 
 
 if __name__ == "__main__":

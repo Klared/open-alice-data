@@ -239,6 +239,70 @@ def build_tax_levels(path, macro_w, meso_w, micro_w):
     return levels
 
 
+def prune_paths(raw_paths):
+    """Shorten the paths that lead to a subfield or topic with too few people."""
+    # meso occupancy = people whose path passes through (macro, meso)
+    meso_people = Counter(tuple(pa[:2]) for pa in raw_paths.values() if len(pa) >= 2)
+    # micro occupancy = people with that exact 3-level path
+    micro_people = Counter(tuple(pa) for pa in raw_paths.values() if len(pa) == 3)
+
+    final_paths = {}
+    for pid, pa in raw_paths.items():
+        if len(pa) >= 2 and meso_people[tuple(pa[:2])] < MIN_PEOPLE_MESO:
+            pa = pa[:1]  # collapse meso into macro
+        elif len(pa) == 3 and micro_people[tuple(pa)] < MIN_PEOPLE_MICRO:
+            pa = pa[:2]  # drop micro
+        final_paths[pid] = pa
+    return final_paths
+
+
+def build_tree(name, final_paths):
+    """The sunburst tree over everyone's path: each person counts once per level."""
+    def make_node(name, level):
+        return {"name": name, "level": level, "count": 0, "children": []}
+
+    root = {"name": name, "children": []}
+    macro_nodes = {}
+    for pid in sorted(final_paths, key=lambda k: final_paths[k]):
+        pa = final_paths[pid]
+        if not pa:
+            continue
+        macro = pa[0]
+        mnode = macro_nodes.get(macro)
+        if mnode is None:
+            mnode = make_node(macro, "macro")
+            macro_nodes[macro] = mnode
+            root["children"].append(mnode)
+        mnode["count"] += 1
+        if len(pa) >= 2:
+            snode = next((c for c in mnode["children"] if c["name"] == pa[1]), None)
+            if snode is None:
+                snode = make_node(pa[1], "meso")
+                mnode["children"].append(snode)
+            snode["count"] += 1
+            if len(pa) == 3:
+                tnode = next((c for c in snode["children"] if c["name"] == pa[2]),
+                             None)
+                if tnode is None:
+                    tnode = make_node(pa[2], "micro")
+                    snode["children"].append(tnode)
+                tnode["count"] += 1
+
+    # sort children by count desc, name asc; drop empty children lists
+    def tidy(node):
+        kids = node.get("children", [])
+        kids.sort(key=lambda c: (-c["count"], c["name"]))
+        for k in kids:
+            tidy(k)
+        if not kids:
+            node.pop("children", None)
+
+    root["children"].sort(key=lambda c: (-c["count"], c["name"]))
+    for c in root["children"]:
+        tidy(c)
+    return root
+
+
 def main():
     # ------------------------------------------------------------------ load
     with open(SPRINT5_PEOPLE, encoding="utf-8") as f:
@@ -316,63 +380,8 @@ def main():
             raw_paths[pid] = greedy_path(tax_macro[pid], tax_meso[pid],
                                          tax_micro[pid])
 
-    # ----------------------------------------------------------- pruning
-    # meso occupancy = people whose path passes through (macro, meso)
-    meso_people = Counter(tuple(pa[:2]) for pa in raw_paths.values() if len(pa) >= 2)
-    # micro occupancy = people with that exact 3-level path
-    micro_people = Counter(tuple(pa) for pa in raw_paths.values() if len(pa) == 3)
-
-    final_paths = {}
-    for pid, pa in raw_paths.items():
-        if len(pa) >= 2 and meso_people[tuple(pa[:2])] < MIN_PEOPLE_MESO:
-            pa = pa[:1]  # collapse meso into macro
-        elif len(pa) == 3 and micro_people[tuple(pa)] < MIN_PEOPLE_MICRO:
-            pa = pa[:2]  # drop micro
-        final_paths[pid] = pa
-
-    # ----------------------------------------------------------- sunburst
-    def make_node(name, level):
-        return {"name": name, "level": level, "count": 0, "children": []}
-
-    root = {"name": "Quantum", "children": []}
-    macro_nodes = {}
-    for pid in sorted(final_paths, key=lambda k: final_paths[k]):
-        pa = final_paths[pid]
-        if not pa:
-            continue
-        macro = pa[0]
-        mnode = macro_nodes.get(macro)
-        if mnode is None:
-            mnode = make_node(macro, "macro")
-            macro_nodes[macro] = mnode
-            root["children"].append(mnode)
-        mnode["count"] += 1
-        if len(pa) >= 2:
-            snode = next((c for c in mnode["children"] if c["name"] == pa[1]), None)
-            if snode is None:
-                snode = make_node(pa[1], "meso")
-                mnode["children"].append(snode)
-            snode["count"] += 1
-            if len(pa) == 3:
-                tnode = next((c for c in snode["children"] if c["name"] == pa[2]),
-                             None)
-                if tnode is None:
-                    tnode = make_node(pa[2], "micro")
-                    snode["children"].append(tnode)
-                tnode["count"] += 1
-
-    # sort children by count desc, name asc; drop empty children lists
-    def tidy(node):
-        kids = node.get("children", [])
-        kids.sort(key=lambda c: (-c["count"], c["name"]))
-        for k in kids:
-            tidy(k)
-        if not kids:
-            node.pop("children", None)
-
-    root["children"].sort(key=lambda c: (-c["count"], c["name"]))
-    for c in root["children"]:
-        tidy(c)
+    final_paths = prune_paths(raw_paths)
+    root = build_tree("Quantum", final_paths)
 
     # ----------------------------------------------------------- per-person
     out_people = []

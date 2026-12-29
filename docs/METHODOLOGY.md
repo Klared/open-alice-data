@@ -254,7 +254,7 @@ Quantum gets no counts here, because the app's own files are authoritative for i
 
 ### 3.9 The researchers of photonics and nanofabrication
 
-`make field-people` writes the people behind the profiles counts of Section 3.8 to `fields/<field>/`: `people.json`, `collaborations.json` and 64 `person_papers` files. They hold names, so they are never committed. The export stops, and writes nothing, unless its people add up to every profiles total of the manifest, per field, subfield, place and period. An unknown value is null, never 0.
+`make field-people` writes the people behind the profiles counts of Section 3.8 to `fields/<field>/`: `people.json`, `taxonomy.json` (Section 3.10), `collaborations.json` and 64 `person_papers` files. They hold names, so they are never committed. The export stops, and writes nothing, unless its people add up to every profiles total of the manifest, per field, subfield, place and period. An unknown value is null, never 0.
 
 - **Who.** The rules of *Profiles* in Section 3.8. All papers of the field that name a person count as theirs, also those written elsewhere.
 - **Duplicates.** Merges of the quantum build are kept. Profiles that would each be shown and share an ORCID are also merged, but only if the surname is the same and the given names are equal or initials of each other, because OpenAlex sometimes gives one person's ORCID to a colleague. In the build of 2026-12-29, 8 ORCIDs were shared: 8 profiles were merged and 1 was refused. A paper counts once per person even when it lists two of their profiles.
@@ -264,6 +264,30 @@ Quantum gets no counts here, because the app's own files are authoritative for i
 - **Collaborations.** The 8 co-authors in the same field, and the 8 other institutions, with most shared papers. A paper counts once per institution; the quantum file counts it once per co-author there.
 
 **Limits.** Subfield membership is provisional (Section 3.7), and about two thirds of the photonics papers are in no subfield. The opt-outs of Section 3.4 are not applied by this step: apply them before anything made from these files is published.
+
+### 3.10 The disciplines of photonics and nanofabrication
+
+`make field-people` also writes `fields/<field>/taxonomy.json`: the tree of OpenAlex fields, subfields and topics behind the app's Disciplines view, and the path of every researcher of Section 3.9 in it. It uses the functions that build the quantum tree (`build_taxonomy_data.py`), so the rules are the same. This hierarchy comes from OpenAlex and is separate from the subfields of Section 3.7: neither is derived from the other, and no similarity score is used here.
+
+- **Weights.** OpenAlex gives a paper up to three topics, each with a score. Every topic of every paper of a researcher adds its score to its field, subfield and topic. A paper counts once per person, also when it lists two of their profiles.
+- **One path per person.** The field with most weight, then the subfield with most weight inside it, then the topic inside that. The tree therefore counts people, not papers, and each person once per level. The share of each step is kept as `tax_levels`. The path covers all years; choosing a period or subfield in the app selects people and does not move them.
+- **Small branches.** A topic reached by one person is dropped and the person stays at the subfield; a subfield with one person collapses into its field.
+- **Where a topic belongs.** Papers downloaded at different times can place the same topic under different parents. `SHARD_TOPICS`, the snapshot of `01_snapshot_openalex_topics.py`, decides for all papers, by topic ID, so a topic has one place. The published quantum tree has 9,076 of the 9,086 people it places at a comparable topic under the same parents as this snapshot. A topic missing from the snapshot would keep the parents its paper gives.
+- **Coverage.** The file reports papers without topics, entries moved by the snapshot, topics missing from it, and how many people reach each level. A paper without topics still counts as a paper of its authors; a person without any topic gets an empty path, never a guessed one.
+
+In the build of 2026-12-29, with the snapshot of 2026-10-08:
+
+| | Photonics | Nanofabrication |
+| --- | ---: | ---: |
+| Papers | 35,691 | 8,567 |
+| Papers without topics | 1 | 0 |
+| Topic entries | 107,070 | 25,701 |
+| Entries moved by the snapshot | 13,161 (12.3%) | 6,124 (23.8%) |
+| Topics missing from the snapshot | 0 | 0 |
+| Researchers in the tree | 3,713 of 3,713 | 1,433 of 1,433 |
+| Fields / subfields / topics after pruning | 8 / 28 / 112 | 7 / 18 / 83 |
+
+**Limits.** The parents are OpenAlex's own and can surprise: it files *Nanofabrication and Lithography Techniques* under Biomedical Engineering. Topic names in `people.json` are those on the papers, so a renamed topic can read differently there.
 
 ## 4. Why two builds differ
 

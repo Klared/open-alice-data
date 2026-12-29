@@ -236,10 +236,11 @@ shards:
 # The researchers behind those counts (docs/METHODOLOGY.md, section 3.9). The files hold names: never commit them. Run
 # `make shards` with the same files first; FIELD_PEOPLE_OUT may be the git-ignored public/data/fields of the app.
 FIELD_PEOPLE_OUT ?= $(STAGE_DIR)/fields
+SHARD_TOPICS ?= corpus/data/openalex_topics_snapshot.jsonl   # where each OpenAlex topic belongs
 field-people:
 	@test -n "$(strip $(SHARD_WORKS))" -a -n "$(strip $(SHARD_SCORES))" -a -n "$(strip $(SHARD_PEOPLE))" || { echo "Set SHARD_WORKS, SHARD_SCORES and SHARD_PEOPLE"; exit 1; }
 	python3 pipeline/export_field_people.py --works $(strip $(SHARD_WORKS)) --scores $(strip $(SHARD_SCORES)) --people $(strip $(SHARD_PEOPLE)) \
-	  --manifest $(STAGE_DIR)/shards/manifest.json --out $(FIELD_PEOPLE_OUT)
+	  --manifest $(STAGE_DIR)/shards/manifest.json --topics $(strip $(SHARD_TOPICS)) --out $(FIELD_PEOPLE_OUT)
 
 # ---- SweMetrics enrichment (docs/METHODOLOGY.md, section 3.3): a broader candidate pool from the
 # OpenAlex mirror and Swepub in the SweMetrics DuckDB, gated by the same embedding classifier as the rescue pass.
