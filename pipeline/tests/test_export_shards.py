@@ -127,6 +127,24 @@ class ExportShards(unittest.TestCase):
         self.assertEqual({w: b["total"] for w, b in counts["works"].items()}, {"all": 6, "last5": 2, "last10": 4})
         self.assertEqual(counts["current_year"], YEAR)
 
+    def test_profiles_follow_the_rules_of_the_app(self):
+        def papers(prefix, n, *authorships, year=YEAR):
+            return [work(f"{prefix}{i}", ["photonics"], *authorships, year=year) for i in range(n)]
+
+        counts = self.build([
+            *papers("few", 3, slot("three-papers", AT_A)),
+            *papers("split", 3, slot("three-and-three", AT_A)), *papers("split-b", 3, slot("three-and-three", AT_B)),
+            *papers("old", 4, slot("inactive", AT_A), year=2015),
+            *papers("both", 4, slot("moved", AT_A), year=2019), *papers("both-b", 5, slot("moved", AT_B), year=2020),
+            *papers("abroad", 1, slot("moved", ELSEWHERE), slot("colleague", AT_B), year=2024),
+            *papers("unrelated", 1, slot("inactive", ELSEWHERE), slot("colleague", AT_B), year=2024),
+        ])[1]["photonics"]["counts"]["profiles"]
+        self.assertEqual(counts, {
+            "min_works": 4,
+            "all": {"total": 2, "by_country": {"DK": 1, "SE": 1}, "by_institution": {A["label"]: 1, B["label"]: 1}},
+            "last5": {"total": 1, "by_country": {"DK": 1}, "by_institution": {B["label"]: 1}},
+            "last10": {"total": 1, "by_country": {"DK": 1}, "by_institution": {B["label"]: 1}}})
+
     def test_bad_corpus_rows_are_rejected(self):
         good = work("W1", ["photonics"])
         for rows, message in (([good, good], "duplicate id"), ([{"id": "W1"}], "missing `fields`"),

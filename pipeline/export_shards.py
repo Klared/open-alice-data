@@ -8,8 +8,9 @@ The file holds definitions and aggregates only: no author, title or work ID. Qua
 own files are authoritative for it. `--scores DIR` checks the output of score_subfields.py against the config and the corpus
 and prints its coverage; scores are never written to the manifest. Only the standard library is used.
 
-`researchers` is the number of distinct authors with at least one counted paper at a tracked institution. It is not the
-number of profiles in the app, which need at least 4 papers. `--people people_viz.json` counts merged OpenAlex profiles once.
+`researchers` is the number of distinct authors with at least one counted paper at a tracked institution. `profiles` counts
+the researchers the app would show: at least 4 papers of the field at one tracked institution, each person once, at the
+institution with most of them. `--people people_viz.json` counts merged OpenAlex profiles once.
 """
 
 import argparse
@@ -30,6 +31,7 @@ from build_paper_counts import _window_cutoffs, load_institution_index  # noqa: 
 CONFIG = HERE.parent / "corpus" / "config" / "subfield_prototypes.json"
 QUANTUM_ANCHORS = HERE / "config" / "quantum_area_anchors.json"
 UNIVERSITIES = HERE / "universities.json"
+MIN_WORKS = 4  # as in build_people_data.py
 
 
 def read_json(path):
@@ -94,6 +96,30 @@ def load_aliases(people_path):
     return {alias: p["id"] for p in read_json(people_path)["people"] for alias in p.get("merged_from") or []}
 
 
+def count_profiles(tallies, last_year, country_of, cutoffs):
+    """Researchers by place and window, from {(author, institution): papers} and {(author, institution): last year}.
+
+    The rules of extract_authors.py, build_people_data.py and merge_universities.py: MIN_WORKS papers written at one
+    institution, and one institution per person, the one with most papers (ties: first by name). As in the app, a person
+    belongs to a window when their last paper with that institution on it does, whatever their own affiliation there.
+    """
+    home = {}
+    for (author, label), papers in sorted(tallies.items()):
+        if papers >= MIN_WORKS and (author not in home or papers > home[author][1]):
+            home[author] = (label, papers)
+    out = {"min_works": MIN_WORKS}
+    for window, cutoff in cutoffs.items():
+        labels = collections.Counter(label for author, (label, _) in home.items()
+                                     if cutoff is None or last_year.get((author, label), 0) >= cutoff)
+        countries = collections.Counter()
+        for label, n in labels.items():
+            if label in country_of:
+                countries[country_of[label]] += n
+        out[window] = {"total": sum(labels.values()), "by_country": dict(sorted(countries.items())),
+                       "by_institution": dict(sorted(labels.items()))}
+    return out
+
+
 def count_works(works_path, known_fields, counted_fields, institutions, aliases, current_year):
     """Counts per field, the overlap between fields, and {work id: its fields}, in one pass over the corpus.
 
@@ -105,6 +131,8 @@ def count_works(works_path, known_fields, counted_fields, institutions, aliases,
                  for w in cutoffs} for f in counted_fields}
     slots, researchers = collections.Counter(), {f: set() for f in counted_fields}
     combinations, fields_of = collections.Counter(), {}
+    tallies = {f: collections.Counter() for f in counted_fields}
+    last_year, country_of = {f: {} for f in counted_fields}, {}
 
     for number, work in read_jsonl(works_path):
         where = f"{works_path}:{number}"
@@ -120,7 +148,7 @@ def count_works(works_path, known_fields, counted_fields, institutions, aliases,
         fields_of[wid] = fields
         combinations["+".join(fields)] += 1
 
-        places, countries, authors, n_slots = set(), set(), set(), 0
+        places, countries, authors, n_slots, written_at = set(), set(), set(), 0, set()
         for authorship in work.get("authorships") or []:
             tracked = [i for i in authorship.get("institutions") or [] if i.get("id") in institutions]
             if not tracked:
@@ -128,18 +156,27 @@ def count_works(works_path, known_fields, counted_fields, institutions, aliases,
             n_slots += 1
             places.update(institutions[i["id"]] for i in tracked)
             countries.update(i["country_code"] for i in tracked if i.get("country_code"))
+            country_of.update((institutions[i["id"]], i["country_code"]) for i in tracked if i.get("country_code"))
             author = (authorship.get("author") or {}).get("id")
             if author:
-                authors.add(aliases.get(author, author))
+                author = aliases.get(author, author)
+                authors.add(author)
+                written_at.update((author, institutions[i["id"]]) for i in tracked)
+        year = work.get("publication_year")
         if not places:
             continue
-        year = work.get("publication_year")
+        everyone = {(authorship.get("author") or {}).get("id") for authorship in work.get("authorships") or []}
         windows = [w for w, cutoff in cutoffs.items() if cutoff is None or (isinstance(year, int) and year >= cutoff)]
         for field in fields:
             if field not in works:
                 continue
             slots[field] += n_slots
             researchers[field] |= authors
+            tallies[field].update(written_at)
+            for author in everyone if isinstance(year, int) else ():
+                for label in places:
+                    key = (aliases.get(author, author), label)
+                    last_year[field][key] = max(year, last_year[field].get(key, 0))
             for window in windows:
                 bucket = works[field][window]
                 bucket["total"] += 1
@@ -149,7 +186,8 @@ def count_works(works_path, known_fields, counted_fields, institutions, aliases,
     counts = {f: {"works": {w: {"total": b["total"], "by_country": dict(sorted(b["by_country"].items())),
                                 "by_institution": dict(sorted(b["by_institution"].items()))}
                             for w, b in works[f].items()},
-                  "authorships": slots[f], "researchers": len(researchers[f]), "current_year": current_year}
+                  "authorships": slots[f], "researchers": len(researchers[f]),
+                  "profiles": count_profiles(tallies[f], last_year[f], country_of, cutoffs), "current_year": current_year}
               for f in counted_fields}
     overlap = {"works_total": len(fields_of), "works_by_field_combination": dict(sorted(combinations.items()))}
     return counts, overlap, fields_of
