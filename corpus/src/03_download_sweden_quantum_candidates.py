@@ -7,7 +7,9 @@ import hashlib
 import json
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 
+from utils.field_profile import FIELD, config_path, data_path
 from utils.openalex_utils import (
     BASE_URL,
     fetch_page,
@@ -25,19 +27,20 @@ from utils.quantum_topic_groups import (
 from utils.settings import settings
 
 SCOPE_CONFIG = "config/sweden_quantum_scope.json"
-KEYWORD_CONFIG = "config/sweden_quantum_keyword_derivation.json"
-PAPER_FILTER_CONFIG = "config/sweden_quantum_paper_filter.json"
-CANDIDATE_FILE = "data/sweden_quantum_topic_candidates.csv"
-CANDIDATE_MANIFEST = "data/sweden_quantum_topic_candidates_manifest.json"
-DERIVED_KEYWORDS = "data/sweden_quantum_derived_keywords.csv"
-DERIVED_KEYWORDS_MANIFEST = "data/sweden_quantum_derived_keywords_manifest.json"
-OUTPUT = "data/sweden_quantum_candidate_union.jsonl"
-MANIFEST = "data/sweden_quantum_candidate_union_manifest.json"
-BATCH_DIR = "data/sweden_quantum_candidate_routes"
+KEYWORD_CONFIG = config_path("keyword_derivation")
+PAPER_FILTER_CONFIG = config_path("paper_filter")
+CANDIDATE_FILE = data_path("topic_candidates.csv")
+CANDIDATE_MANIFEST = data_path("topic_candidates_manifest.json")
+DERIVED_KEYWORDS = data_path("derived_keywords.csv")
+DERIVED_KEYWORDS_MANIFEST = data_path("derived_keywords_manifest.json")
+OUTPUT = data_path("candidate_union.jsonl")
+MANIFEST = data_path("candidate_union_manifest.json")
+BATCH_DIR = data_path("candidate_routes")
 
-DERIVED_KEYWORD_GROUP = "derived_quantum_keyword"
-TITLE_CONFIRMED_DERIVED_KEYWORD_GROUP = "derived_quantum_keyword_title_confirmed"
+DERIVED_KEYWORD_GROUP = f"derived_{FIELD}_keyword"
+TITLE_CONFIRMED_DERIVED_KEYWORD_GROUP = f"derived_{FIELD}_keyword_title_confirmed"
 KEYWORD_TIERS = ("high_confidence", "title_confirmed")
+ROUTE_WORKERS = 3
 DERIVED_KEYWORD_FIELDS = (
     "keyword_id",
     "keyword_name",
@@ -46,8 +49,8 @@ DERIVED_KEYWORD_FIELDS = (
     "explicit_share_pct",
     "explicit_topic_count",
     "explicit_topic_ids",
-    "name_matches_quantum_pattern",
-    "identifier_matches_quantum_pattern",
+    f"name_matches_{FIELD}_pattern",
+    f"identifier_matches_{FIELD}_pattern",
     "selection_tier",
     "selected",
     "decision",
@@ -91,7 +94,7 @@ def _validate_keyword_config(config):
     if config.get("schema_version") != 2:
         raise ValueError("Unsupported keyword-derivation schema_version")
     if config.get("seed_topic_group") != EXPLICIT_QUANTUM:
-        raise ValueError("Keyword derivation must use explicit_quantum seed topics")
+        raise ValueError(f"Keyword derivation must use {EXPLICIT_QUANTUM} seed topics")
     if config.get("source_field") != "keywords":
         raise ValueError("Keyword derivation must use OpenAlex paper keywords")
     tiers = config.get("selection_tiers") or {}
@@ -101,7 +104,7 @@ def _validate_keyword_config(config):
         )
     expected_rules = {
         "high_confidence": "automatic",
-        "title_confirmed": "title_quantum_pattern_required",
+        "title_confirmed": f"title_{FIELD}_pattern_required",
     }
     for tier_name, thresholds in tiers.items():
         if not isinstance(thresholds.get("minimum_explicit_seed_works"), int) or (
@@ -121,11 +124,11 @@ def _validate_keyword_config(config):
             raise ValueError(
                 f"{tier_name} minimum_explicit_share_of_topic_universe must be 0–1"
             )
-        if thresholds.get("require_quantum_pattern_match_in_display_name") is not True:
+        if thresholds.get(f"require_{FIELD}_pattern_match_in_display_name") is not True:
             raise ValueError(
                 "Derived keyword names must require a quantum-pattern match"
             )
-        if thresholds.get("require_quantum_pattern_match_in_identifier") is not True:
+        if thresholds.get(f"require_{FIELD}_pattern_match_in_identifier") is not True:
             raise ValueError("Derived keyword IDs must require a quantum-pattern match")
         if thresholds.get("inclusion_rule") != expected_rules[tier_name]:
             raise ValueError(f"Unexpected inclusion rule for {tier_name}")
@@ -251,7 +254,7 @@ def _keyword_routes_for_tier(
             {
                 "route_id": f"{route_prefix}_{route_number:03d}",
                 "query_channel": query_channel,
-                "query_name": f"Derived quantum paper keywords, batch {route_number}",
+                "query_name": f"Derived {FIELD} paper keywords, batch {route_number}",
                 "filter": join_filters(
                     _base_filter(scope), "keywords.id:" + "|".join(batch)
                 ),
@@ -369,46 +372,50 @@ def _write_route_part(
         raise
 
 
-def download_routes(routes, api_key, batch_dir, fetch_json=fetch_page, mailto=""):
-    _validate_route_ids(routes)
-    manifests = []
-    for route in routes:
-        expected_count = work_count(
-            route["filter"],
-            api_key,
-            search=route["search"] or None,
-            search_parameter=route["search_parameter"] or "search",
-            fetch_json=fetch_json,
-            mailto=mailto,
+def _download_route(route, api_key, batch_dir, fetch_json, mailto):
+    expected_count = work_count(
+        route["filter"],
+        api_key,
+        search=route["search"] or None,
+        search_parameter=route["search_parameter"] or "search",
+        fetch_json=fetch_json,
+        mailto=mailto,
+    )
+    part_path = os.path.join(batch_dir, route["route_id"] + ".jsonl")
+    part_manifest_path = os.path.join(batch_dir, route["route_id"] + ".manifest.json")
+    if os.path.exists(part_path):
+        saved = _read_valid_part(
+            part_path, part_manifest_path, route, expected_count, SELECT
         )
-        part_path = os.path.join(batch_dir, route["route_id"] + ".jsonl")
-        part_manifest_path = os.path.join(
-            batch_dir, route["route_id"] + ".manifest.json"
-        )
-        saved = None
-        if os.path.exists(part_path):
-            saved = _read_valid_part(
-                part_path, part_manifest_path, route, expected_count, SELECT
-            )
         if saved:
             print(
                 f"  {route['route_id']}: reusing verified {expected_count}-work route"
             )
-            manifests.append(saved)
-        else:
-            manifests.append(
-                _write_route_part(
-                    route,
-                    expected_count,
-                    SELECT,
-                    api_key,
-                    part_path,
-                    part_manifest_path,
-                    fetch_json,
-                    mailto=mailto,
-                )
+            return saved
+    return _write_route_part(
+        route,
+        expected_count,
+        SELECT,
+        api_key,
+        part_path,
+        part_manifest_path,
+        fetch_json,
+        mailto=mailto,
+    )
+
+
+def download_routes(routes, api_key, batch_dir, fetch_json=fetch_page, mailto=""):
+    """Fetch every route; the manifests come back in route order."""
+    _validate_route_ids(routes)
+    with ThreadPoolExecutor(max_workers=ROUTE_WORKERS) as pool:
+        return list(
+            pool.map(
+                lambda route: _download_route(
+                    route, api_key, batch_dir, fetch_json, mailto
+                ),
+                routes,
             )
-    return manifests
+        )
 
 
 def _topic_route_sources(topic_part_manifests):
@@ -563,9 +570,9 @@ def derive_keyword_inventory(
         for tier_name, thresholds in selection_tiers.items():
             failures = []
             if not name_pattern_match:
-                failures.append("no quantum-specific pattern in keyword name")
+                failures.append(f"no {FIELD}-specific pattern in keyword name")
             if not identifier_pattern_match:
-                failures.append("no quantum-specific pattern in keyword identifier")
+                failures.append(f"no {FIELD}-specific pattern in keyword identifier")
             if seed_count < thresholds["minimum_explicit_seed_works"]:
                 failures.append("below minimum explicit seed-work count")
             if topic_count < thresholds["minimum_explicit_topics"]:
@@ -592,8 +599,8 @@ def derive_keyword_inventory(
                 "explicit_share_pct": f"{100 * explicit_share:.1f}",
                 "explicit_topic_count": topic_count,
                 "explicit_topic_ids": " | ".join(sorted(explicit_topics[keyword_id])),
-                "name_matches_quantum_pattern": str(name_pattern_match).lower(),
-                "identifier_matches_quantum_pattern": str(
+                f"name_matches_{FIELD}_pattern": str(name_pattern_match).lower(),
+                f"identifier_matches_{FIELD}_pattern": str(
                     identifier_pattern_match
                 ).lower(),
                 "selection_tier": selection_tier,
@@ -630,7 +637,7 @@ def derive_keyword_inventory(
         manifest = {
             "schema_version": 2,
             "created_at": dt.datetime.now(dt.timezone.utc).isoformat(),
-            "method": "paper_keywords_derived_from_explicit_quantum_topic_works",
+            "method": f"paper_keywords_derived_from_explicit_{FIELD}_topic_works",
             "source_topic_route_snapshot_id": source_snapshot_id,
             "source_topic_routes": source_routes,
             "keyword_derivation_config": keyword_config_path,
@@ -722,12 +729,12 @@ def _annotate_work(work, route_hits):
         ),
         "retrieval_route_ids": sorted(hit["route_id"] for hit in route_hits),
         "matched_topic_ids": sorted(hit["topic_id"] for hit in topic_hits),
-        "matched_explicit_quantum_topic_ids": sorted(
+        f"matched_explicit_{FIELD}_topic_ids": sorted(
             hit["topic_id"]
             for hit in topic_hits
             if hit["candidate_group"] == EXPLICIT_QUANTUM
         ),
-        "matched_intrinsically_quantum_topic_ids": sorted(
+        f"matched_intrinsically_{FIELD}_topic_ids": sorted(
             hit["topic_id"]
             for hit in topic_hits
             if hit["candidate_group"] == INTRINSICALLY_QUANTUM

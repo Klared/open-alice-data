@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "method": "derive supplemental OpenAlex keyword routes from explicit-photonics topic works",
+  "seed_topic_group": "explicit_photonics",
+  "source_field": "keywords",
+  "selection_tiers": {
+    "high_confidence": {
+      "minimum_explicit_seed_works": 20,
+      "minimum_explicit_topics": 2,
+      "minimum_explicit_share_of_topic_universe": 0.6,
+      "require_photonics_pattern_match_in_display_name": true,
+      "require_photonics_pattern_match_in_identifier": true,
+      "inclusion_rule": "automatic"
+    },
+    "title_confirmed": {
+      "minimum_explicit_seed_works": 10,
+      "minimum_explicit_topics": 1,
+      "minimum_explicit_share_of_topic_universe": 0.4,
+      "require_photonics_pattern_match_in_display_name": true,
+      "require_photonics_pattern_match_in_identifier": true,
+      "inclusion_rule": "title_photonics_pattern_required"
+    }
+  },
+  "keyword_ids_per_route": 10,
+  "selection_notes": [
+    "Counts use unique Nordic- and Baltic-affiliated works from the 1950-2026 topic routes of this field.",
+    "Derived keywords only retrieve candidates: whether a paper enters the corpus is decided per paper by the classifier and Eikos-4B (pipeline/field_*.py), so the thresholds are looser than quantum's.",
+    "Both the keyword name and its identifier must match a term pattern of this field's paper filter."
+  ]
+}

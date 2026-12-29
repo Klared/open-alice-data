@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "prototype_version": "2.0.0",
+  "note": "Working OpenAlice categories for inspecting papers, not a standard scientific taxonomy. A paper may belong to several. Scores never decide whether a paper is admitted to a field. Prototype vectors are built from the anchors and tagged papers by pipeline/build_subfield_prototypes.py; name and definition are documentation. Raise prototype_version when anchors, IDs, tags, build settings or the encoder change.",
+  "encoder": {
+    "model": "BAAI/bge-large-en-v1.5",
+    "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09"
+  },
+  "fields": {
+    "photonics": [
+      {
+        "id": "photonics.communication",
+        "name": "Communication",
+        "definition": "Using light to carry information: fibre networks, optical interconnects and free-space links.",
+        "anchors": [
+          "Optical communication: transmitting information with light over optical fibre, on-chip and board-level waveguides, or free space.",
+          "Fibre networks and transmission systems: wavelength and space division multiplexing, coherent modulation formats, passive optical access networks, optical amplification and signal processing.",
+          "Optical interconnects and transceivers for data centres and computing: silicon photonic modulators, high-speed lasers and photodetectors.",
+          "Free-space optical links: laser communication through the atmosphere or between satellites, visible light communication."
+        ]
+      },
+      {
+        "id": "photonics.imaging",
+        "name": "Imaging",
+        "definition": "Forming images with light: microscopy, optical tomography, computational imaging, cameras and displays.",
+        "anchors": [
+          "Optical imaging: forming, capturing or displaying pictures with light.",
+          "Optical microscopy: fluorescence, confocal, multiphoton, near-field and super-resolution microscopes and their contrast mechanisms.",
+          "Optical tomography and biomedical imaging: optical coherence tomography, diffuse optical tomography, photoacoustic imaging.",
+          "Computational imaging: image reconstruction from optical measurements, digital holography, phase retrieval, single-pixel and lensless imaging.",
+          "Cameras, image sensors and displays: infrared focal plane arrays, projection and head-mounted displays, imaging optics design."
+        ]
+      },
+      {
+        "id": "photonics.sensing_metrology",
+        "name": "Sensing & Metrology",
+        "definition": "Measuring quantities with light: interferometry, spectroscopy and fibre sensors.",
+        "anchors": [
+          "Optical sensing and metrology: using light to detect and precisely measure physical, chemical and biological quantities.",
+          "Interferometry: measuring displacement, phase, refractive index and surface shape from optical interference.",
+          "Optical spectroscopy as a measurement: photoluminescence, time-resolved, absorption and Raman spectroscopy used to investigate excitons, carrier dynamics, energy transfer and material properties.",
+          "Fibre and waveguide sensors: fibre Bragg gratings, distributed temperature and strain sensing, plasmonic and resonant biosensors.",
+          "Luminescence studies of semiconductors, quantum dots, molecules and two-dimensional materials: emission spectra, lifetimes and pump-probe measurements."
+        ]
+      },
+      {
+        "id": "photonics.materials_processing",
+        "name": "Materials Processing",
+        "definition": "Using light to shape or modify materials: laser machining, photopolymerization and laser annealing.",
+        "anchors": [
+          "Laser materials processing: using light to remove, join, structure or modify materials.",
+          "Laser machining: ablation, cutting, drilling, welding and surface texturing with continuous or ultrashort laser pulses, direct laser writing.",
+          "Photopolymerization and light-based additive manufacturing: curing resins with light, two-photon polymerization, stereolithography.",
+          "Laser annealing and laser-induced material change: crystallization, dopant activation, sintering and refractive index modification."
+        ]
+      }
+    ],
+    "nanofabrication": [
+      {
+        "id": "nanofabrication.deposition_growth",
+        "name": "Deposition & Growth",
+        "definition": "Adding material: thin films, atomic layer deposition and epitaxy.",
+        "anchors": [
+          "Deposition and growth: processes that add material to build thin films and nanostructures.",
+          "Thin film deposition by sputtering, evaporation, chemical vapour deposition and solution methods, and how process conditions set film properties.",
+          "Atomic layer deposition: precursors, surface reactions, growth per cycle, conformal coating and area-selective deposition.",
+          "Epitaxy and crystal growth: molecular beam epitaxy, metalorganic vapour phase epitaxy, heteroepitaxial layers and nanowire growth.",
+          "Growth studies: how deposition conditions, ion bombardment, substrate and precursors determine the nucleation, microstructure and quality of grown layers and nanocrystals."
+        ]
+      },
+      {
+        "id": "nanofabrication.patterning_transfer",
+        "name": "Patterning & Pattern Transfer",
+        "definition": "Defining patterns and transferring them into a material: lithography and etching.",
+        "anchors": [
+          "Patterning and pattern transfer: defining small features by lithography and transferring them into materials by etching or lift-off.",
+          "Lithography: electron beam lithography, nanoimprint lithography, optical and extreme ultraviolet lithography, proximity effects and overlay.",
+          "Resists: chemistry, exposure, development, resolution and line edge roughness of lithographic resists and underlayers.",
+          "Etching: plasma and reactive ion etching, wet chemical etching, atomic layer etching, etch selectivity and anisotropy.",
+          "Direct structuring of surfaces: focused ion beam milling, laser structuring, micromachining and replication of micro- and nanopatterns."
+        ]
+      },
+      {
+        "id": "nanofabrication.characterization_metrology",
+        "name": "Characterization & Metrology",
+        "definition": "Measuring what was fabricated: thin film metrology, defect inspection and surface analysis.",
+        "anchors": [
+          "Materials characterization and metrology: a study that measures and analyses the structure, composition and properties of a material or surface.",
+          "Thin film and dimensional metrology: ellipsometry, reflectometry, X-ray diffraction and reflectivity, measuring thickness, roughness and uniformity.",
+          "Defect analysis and inspection: identifying defects, dislocations, contamination and dimension errors.",
+          "Surface and interface analysis: photoelectron spectroscopy, scanning tunnelling and atomic force microscopy, transmission electron microscopy of surfaces, interfaces and adsorbed molecules.",
+          "We investigate and characterize the microstructure, morphology, crystal quality, defects and electrical or optical properties of samples by microscopy, diffraction and spectroscopy."
+        ]
+      },
+      {
+        "id": "nanofabrication.integration_packaging",
+        "name": "Integration & Packaging",
+        "definition": "Combining and protecting fabricated parts: wafer bonding, chip integration and encapsulation.",
+        "anchors": [
+          "Integration and packaging: assembling fabricated layers, chips and materials into working systems and protecting them.",
+          "Wafer bonding and layer transfer: direct, adhesive and metal bonding of wafers, transfer of thin layers to new substrates.",
+          "Chip integration: heterogeneous and three-dimensional integration, through-silicon vias, flip-chip assembly and interconnection to electronic circuits.",
+          "Encapsulation and packaging: sealing, passivation, hermetic packages and reliability of packaged devices."
+        ]
+      }
+    ]
+  },
+  "build": {
+    "anchor_weight": 0.5,
+    "centre_weight": 0.5,
+    "C": 10
+  },
+  "vectors": {
+    "file": "subfield_prototypes_2.0.0.npy",
+    "sha256": "0166f260c7535c23a03793599b3b567b4b0e9b9edd7ae4e16c33c96f950b3875"
+  }
+}

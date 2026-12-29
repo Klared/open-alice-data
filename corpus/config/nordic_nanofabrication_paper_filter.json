@@ -1,0 +1,77 @@
+{
+  "schema_version": 2,
+  "filter_name": "topic_guided_nanofabrication_retrieval",
+  "definition": "Making nanostructures (lithography, etching, deposition, growth, self-assembly, process integration) is the subject of the paper rather than a step it reports.",
+  "automatic_acceptance": {
+    "explicit_nanofabrication": true,
+    "intrinsically_nanofabrication": true,
+    "derived_nanofabrication_keyword": true
+  },
+  "paper_term_required_for": [
+    "broad_related"
+  ],
+  "conditional_acceptance": {
+    "derived_nanofabrication_keyword_title_confirmed": {
+      "required_field": "title",
+      "required_evidence": "paper_level_nanofabrication_term",
+      "reject_container_titles": true
+    }
+  },
+  "derived_keyword_only_domain_safeguard": {
+    "domains": [
+      "Social Sciences"
+    ],
+    "minimum_nanofabrication_keyword_count_for_exception": 2,
+    "strong_title_abstract_patterns_for_exception": [
+      "\\bnano[- ]?fabricat\\w*\\b",
+      "\\blithograph\\w*\\b",
+      "\\batomic[- ]layer deposition\\b",
+      "\\bfocused[- ]ion[- ]beam\\b",
+      "\\b(?:reactive|deep)[- ]ion etch\\w*\\b"
+    ]
+  },
+  "container_title_patterns": [
+    "^(?:technical program|journal of selected topics|focus issue introduction|proceedings\\b|front matter|table of contents|editorial:|preface\\b)",
+    "\\[(?:lecture notes|conference program)\\]$"
+  ],
+  "paper_level_term_patterns": [
+    "\\bnano[- ]?fabricat\\w*\\b",
+    "\\bmicro[- ]?fabricat\\w*\\b",
+    "\\b(?:nano|photo|micro)?[- ]?lithograph\\w*\\b",
+    "\\bnano[- ]?imprint\\w*\\b",
+    "\\bfocused[- ]ion[- ]beam\\b",
+    "\\batomic[- ]layer (?:deposition|etching|epitaxy)\\b",
+    "\\b(?:reactive|deep)[- ]ion etch\\w*\\b",
+    "\\b(?:plasma|dry|wet|anisotropic|ion[- ]beam|metal[- ]assisted(?: chemical)?|cryogenic) etch\\w*\\b",
+    "\\bnano[- ]?pattern\\w*\\b",
+    "\\bdirected self[- ]assembly\\b",
+    "\\bmolecular[- ]beam epitax\\w*\\b",
+    "\\b(?:movpe|mocvd|omvpe)\\b",
+    "\\bmetal[- ]?organic (?:vapou?r[- ]phase epitaxy|chemical vapou?r deposition)\\b",
+    "\\bchemical vapou?r deposition\\b",
+    "\\bnanowire growth\\b",
+    "\\bvapou?r[- ]liquid[- ]solid\\b",
+    "\\bselective[- ]area (?:growth|epitaxy)\\b",
+    "\\btwo[- ]photon (?:polymeri[sz]ation|lithography)\\b",
+    "\\bdirect laser writing\\b",
+    "\\bwafer bonding\\b",
+    "\\bchemical[- ]mechanical (?:polishing|planari[sz]ation)\\b",
+    "\\bself[- ]assembled monolayers?\\b",
+    "\\bthin[- ]film deposition\\b",
+    "\\bmagnetron sputter\\w*\\b",
+    "\\banodic alumin\\w*\\b",
+    "\\bmicro[- ]?machin\\w*\\b",
+    "\\bclean[- ]?room\\b",
+    "\\bnanotillverk\\w*\\b"
+  ],
+  "paper_level_only_term_patterns": [],
+  "paper_fields": [
+    "title",
+    "abstract",
+    "keywords"
+  ],
+  "notes": [
+    "For this field the filter documents retrieval evidence; it does NOT decide what enters the corpus. Every candidate with a usable abstract is judged by the per-paper check.",
+    "The term patterns select derived keywords, confirm titles of works without an abstract, and drive the SweMetrics text net."
+  ]
+}

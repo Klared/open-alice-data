@@ -138,6 +138,89 @@ Papers found exclusively in Swepub have no corresponding OpenAlex record, theref
 
 **Scope decision.** 96% of the 15,138 admitted works carry no Nordic or Baltic country: they are the researchers' work abroad or earlier. The route therefore admits only works with at least one Nordic or Baltic authorship country (`require_nordic_country` in `corpus/config/swe_admission.json`), which leaves 622 works.
 
+### 3.6 Photonics and nanofabrication
+
+The corpus also covers two neighbouring fields, for the same eight countries and the same years (1950–2026). They live in one combined file, `corpus/data/nordic_fields_works.jsonl`, with one row per paper and a `fields` list that says which of the three fields it belongs to. The quantum papers in that file are identical to the quantum corpus. The map does not use this file yet.
+
+**Definitions.** The labels CORE, PERIPHERAL and NOT work as in Section 2, with a rubric per field (`pipeline/field_rubrics.py`). A paper is CORE for *photonics* when generating, guiding, manipulating or detecting light is its subject. Light here means ultraviolet, visible and infrared radiation, and terahertz waves made or handled by optical means. X-ray optics and sources therefore fall outside the field, as do radio, microwave and terahertz wireless links. A laser or microscope used as a tool does not count either. A paper is CORE for *nanofabrication* when the fabrication process itself is its subject. Studying a device that happens to be nanofabricated does not count.
+
+**One deliberate difference from quantum.** For quantum, a topic or keyword match can admit a paper without a further check (Section 3.1). Here topics and keywords only *find* candidates: 54 topics and 486 keywords for photonics, 26 topics and 52 keywords for nanofabrication. Every candidate with a usable abstract is then judged individually, as in the rescue pass: a classifier trained on 4,000 papers labelled by Eikos decides the clear cases, and Eikos decides all the uncertain ones. The classifier counts a paper as CORE only when Eikos gives that label a probability of at least 0.7 (photonics) or 0.6 (nanofabrication), values chosen on the pilots described below. Papers without a usable abstract are admitted only when their main topic is an explicit field topic and their title contains a field term.
+
+| | Photonics | Nanofabrication |
+| --- | ---: | ---: |
+| Candidates | 115,928 | 68,083 |
+| Judged from title and abstract | 90,235 | 45,741 |
+| Admitted by the classifier | 30,327 | 6,817 |
+| Admitted by Eikos | 4,170 | 1,605 |
+| Admitted on topic and title | 1,194 | 145 |
+| **Admitted in total** | **35,691** | **8,567** |
+
+**Quality.** Haiku labelled 400 papers per field without knowing how they had been treated.
+
+| Route | Photonics, CORE (95% interval) | Nanofabrication, CORE (95% interval) |
+| --- | ---: | ---: |
+| Classifier | 96% (90–98%) | 81% (72–87%) |
+| Eikos | 80% (70–88%) | 84% (73–91%) |
+| Topic and title | 98% (93–99%) | 98% (93–99%) |
+
+The topic-and-title figure is weaker evidence than the others: those papers have no abstract, so Haiku judged them from the same title that admitted them.
+
+Weighted by route size, about 94% of the photonics papers and 82% of the nanofabrication papers are CORE. The Eikos route first reached only 78% and 75%, below the 80% target, so its minimum probability was raised from 0.7 to 0.8 for photonics and from 0.6 to 0.7 for nanofabrication. Those values were chosen on the same sample, so the Eikos figures are slightly optimistic. For photonics the stricter value changes little: the 2,426 papers it removes were themselves about 72% CORE. Judging by the rejected papers in the sample (129 for photonics, 133 for nanofabrication), the selection finds about 80% of the photonics papers it could judge and 72% of the nanofabrication papers. Those estimates are uncertain: the shares could be as low as roughly 69% and 52%.
+
+**A different version of Eikos.** These labels come from the full-precision model on an NVIDIA GPU, while the quantum labels come from a 4-bit version on an Intel GPU. Our code gives the same labels as the model authors' own reader on all 60 papers compared, so the difference lies in the exported version or its runtime; which of the two was not tested. On the 500 audit papers of Section 5 the two agree on 86.8%, and the full-precision model calls more papers CORE (197 against 156). The two sets of labels are therefore stored separately, and the thresholds of one do not carry over to the other. The full-precision model agrees with Haiku on 81.5% of a 200-paper photonics pilot (Cohen's kappa 0.68) and 75.5% of a nanofabrication pilot (kappa 0.63).
+
+**A broader score.** Each new-field paper also carries `p_related`, the classifier's estimate that the paper is CORE *or* PERIPHERAL. It never admits a paper. The files `photonics_decisions.jsonl` and `nanofabrication_decisions.jsonl` hold both scores for every judged candidate, so a wider selection can be made later without labelling again.
+
+**Known gaps.** About 21,000 photonics and 20,000 nanofabrication candidates have no usable abstract and are left out, which affects older papers most: 49% of the nanofabrication candidates from the 1990s have an abstract, against 86% of those from the 2020s. Only papers in English, Swedish or with no stated language are kept. The SweMetrics and Swepub search (Section 3.3) has not been run for these fields.
+
+**Reproducibility.** Retraining the classifier on the same data gives the same scores only with the same number of CPU threads. With 4 threads instead of 20, it admitted 6,664 nanofabrication papers instead of 6,817.
+
+### 3.7 Subfield scores, for inspection
+
+Photonics and nanofabrication papers can also be scored against a few subfields. These are working OpenAlice categories, not a standard scientific taxonomy, and they are expected to overlap. The scores are only for looking at the data: they never admit or remove a paper, and no other step reads them.
+
+| Field | Subfields |
+| --- | --- |
+| Photonics | Communication; Imaging; Sensing & Metrology; Materials Processing |
+| Nanofabrication | Deposition & Growth; Patterning & Pattern Transfer (lithography and etching); Characterization & Metrology; Integration & Packaging |
+
+**Method.** `corpus/config/subfield_prototypes.json` gives each subfield a stable ID, a definition and a few anchor sentences. Papers (title and abstract) are embedded with the same model as elsewhere (bge-large-en-v1.5, at a pinned revision), and a paper's score is the cosine similarity between its vector and the subfield's prototype vector. Since version 2.0.0 a prototype is an equal mix of two directions: the average of the anchor vectors, with half of the average tagged paper of the field removed, and the direction of a logistic regression that separates the 160 tuning papers tagged with that subfield from those not tagged. `pipeline/build_subfield_prototypes.py` writes these vectors, and the scorer checks their hash. Each score is computed on its own. It is not a probability, there is no threshold and no top label, and a paper may score high on several subfields. Values from versions 1.x and 2.x are not comparable.
+
+**Running it.** `make subfields` reads `corpus/data/nordic_fields_works.jsonl` and writes scores, prototypes and a manifest to `corpus/data/subfields/`. It runs on a CPU, but `SUBFIELD_DEVICE=GPU` (an Intel iGPU through OpenVINO, `make setup-openvino`) is far faster: 43 against 1 papers per second on the laptop tested, with matching vectors on 64 papers (cosine 1.00000). The NPU of that laptop failed to compile the model. Vectors that `make field-embed` already stored can be reused with `SUBFIELD_ARGS="--cache VECTORS IDS WORKS"` (absolute paths; once per field). A stored vector is used only if the paper's text in `WORKS` equals its current text, and a sample is embedded again as a check; a `WORKS` file rewritten after the vectors were made can still go unnoticed. A paper with no title and abstract, or no photonics or nanofabrication field, gets a status and no scores, and a title-only paper is marked as such. Tests: `python -m unittest discover -s pipeline/tests`.
+
+**How well it works.** Claude Opus tagged CORE papers per subfield, seeing titles, abstracts and the category definitions but no scores. The method was chosen by five-fold cross-validation on 160 tuning papers per field, and then scored once on papers it had not seen: 162 for photonics and 68 for nanofabrication. AUC is 1 when every tagged paper ranks above every untagged one, and 0.5 is chance.
+
+| Subfield | AUC, anchors only | AUC, 2.0.0 | Tagged |
+| --- | ---: | ---: | ---: |
+| Communication | 0.97 | 0.99 | 19 |
+| Imaging | 0.94 | 0.98 | 12 |
+| Sensing & Metrology | 0.64 | 0.90 | 27 |
+| Materials Processing | 0.93 | 0.99 | 7 |
+| Deposition & Growth | 0.75 | 0.97 | 38 |
+| Patterning & Pattern Transfer | 0.97 | 1.00 | 25 |
+| Characterization & Metrology | 0.79 | 0.78 | 7 |
+| Integration & Packaging | 0.99 | 1.00 | 4 |
+| **Mean** | **0.87** | **0.95** | |
+
+**Overlap between subfields.** To compare overlap without choosing a threshold, each subfield takes as many top-scored test papers as carry its tag, and the Jaccard index (shared papers over all papers in either) is compared with that of the tags.
+
+| Pair | Jaccard, anchors only | Jaccard, 2.0.0 | Jaccard of tags | Rank correlation, 2.0.0 |
+| --- | ---: | ---: | ---: | ---: |
+| Communication, Imaging | 0.03 | 0.00 | 0.00 | +0.08 |
+| Communication, Sensing | 0.02 | 0.05 | 0.02 | +0.09 |
+| Communication, Processing | 0.00 | 0.00 | 0.00 | -0.20 |
+| Imaging, Sensing | 0.18 | 0.18 | 0.11 | +0.60 |
+| Imaging, Processing | 0.06 | 0.12 | 0.06 | +0.51 |
+| Sensing, Processing | 0.13 | 0.06 | 0.00 | +0.56 |
+| Deposition, Patterning | 0.31 | 0.03 | 0.03 | -0.84 |
+| Deposition, Characterization | 0.15 | 0.10 | 0.15 | -0.06 |
+| Deposition, Integration | 0.05 | 0.00 | 0.02 | -0.57 |
+| Patterning, Characterization | 0.19 | 0.07 | 0.03 | +0.20 |
+| Patterning, Integration | 0.07 | 0.12 | 0.07 | +0.41 |
+| Characterization, Integration | 0.10 | 0.00 | 0.00 | -0.17 |
+
+**Limits.** The tags come from one language model, not from domain experts, and the same model tagged the tuning and test papers, so the figures measure agreement with it. Characterization & Metrology did not improve and has only 7 tagged test papers. The Deposition and Patterning scores are strongly opposed (rank correlation -0.84): nearly every tagged nanofabrication paper is one or the other, so a paper that is both may score low on one. All test papers are CORE papers of their field, and nothing is known about scores outside it. The files are in `docs/validation/subfields/`.
+
 ## 4. Why two builds differ
 
 OpenAlex continuously expands its database with new publications and updates its algorithms for topic and keyword classification. Consequently, rebuilding the corpus using the same selection criteria does not necessarily yield the same set of papers. The previously deployed corpus (78,769 papers) and the current corpus (83,732 papers) share 46,515 papers.

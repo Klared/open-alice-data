@@ -14,18 +14,23 @@ produced by each labeler, and the scripts that analyse them. Paths below are rel
 | `data/eikos_labels.json` | Eikos-4B labels and class probabilities for the 500 papers. |
 | `data/live_all_result.json` | Per-work attribution of old-only works to a cause, from a live OpenAlex query. |
 | `rescue/batches/`, `rescue/sample_map.json`, `rescue/labels_haiku/` | The 300-paper validation of the rescue pass admission routes (100 per stratum: classifier, admitted, extension). |
+| `fields/<field>/` | The 400-paper validation of photonics and nanofabrication (METHODOLOGY 3.6): 100 papers per admission route and 100 rejected ones. The rubrics are in `pipeline/field_rubrics.py`. |
+| `fields/<field>/pilot/` | The 200-paper pilot of each rubric: Haiku and Eikos labels. |
+| `fields/eikos_cuda_quantum500.json` | The 500 audit papers labelled again by the full-precision Eikos on an NVIDIA GPU. |
 | `scripts/` | Analysis and sampling scripts. |
 
 ## Scripts
 
 ### Self-contained
 
-Run only from files in this folder (the third needs one rescue output, see below).
+Run only from files in this folder (`rescue_validation_report.py` needs one rescue output, see below).
 
 | Script | Reads | Reports |
 | --- | --- | --- |
 | `compare_labels.py` | `data/` | Label mix by group; Haiku vs Sonnet and Haiku vs Eikos agreement and kappa. |
 | `eikos_probability_vs_haiku.py` | `data/` | Haiku and Sonnet agreement by Eikos P(CORE) bin (evidence for `EIKOS_MIN_P`). |
+| `fields_pilot_report.py <field>` | `fields/<field>/pilot/` | Haiku vs Eikos agreement, kappa, and Haiku CORE rate by Eikos P(CORE). |
+| `fields_validation_report.py <field>` | `fields/<field>/` | Precision per admission route and an estimate of what is missed. |
 | `rescue_validation_report.py` | `rescue/` and `corpus/data/rescue_band_eikos.json` | Precision per rescue admission route. |
 
 `rescue_validation_report.py` prints its precision table from `rescue/` alone, but its last block (admitted
@@ -38,6 +43,8 @@ Commands (from the repository root):
 python3 -I docs/validation/scripts/compare_labels.py
 python3 -I docs/validation/scripts/eikos_probability_vs_haiku.py
 python3 -I docs/validation/scripts/rescue_validation_report.py
+python3 -I docs/validation/scripts/fields_pilot_report.py photonics           # or nanofabrication
+python3 -I docs/validation/scripts/fields_validation_report.py photonics      # or nanofabrication
 ```
 
 Expected key numbers:
@@ -47,6 +54,11 @@ Expected key numbers:
 | `compare_labels.py` | Haiku vs Eikos on 500 papers: agreement 80.8 %, kappa 0.71. Also Haiku vs Sonnet on 50: 78.0 %, kappa 0.67; Sonnet vs Eikos on 50: 88.0 %, kappa 0.81. |
 | `eikos_probability_vs_haiku.py` | 156 Eikos CORE calls; Haiku=CORE rate rises with P(CORE): 55 % in [0.5,0.6), 67 % in [0.6,0.7), 82 % in [0.7,0.8), 100 % at 0.8 and above. |
 | `rescue_validation_report.py` | Precision (Haiku=CORE): classifier 87 %, Eikos P >= 0.70 (admitted) 91 %, Eikos P in [0.5, 0.7) (extension) 73 %. Band works admitted by floor: 1783 / 1194 / 584 / 92 at 0.5 / 0.6 / 0.7 / 0.8. |
+| `fields_pilot_report.py` | Photonics: agreement 81.5 %, kappa 0.68. Nanofabrication: 75.5 %, kappa 0.63. |
+| `fields_validation_report.py` | CORE among admitted papers: photonics about 94 %, nanofabrication about 82 %. |
+
+`fields_pilot_sample.py` and `fields_validation_sample.py` draw those samples; they need the corpus files of `make field` and
+`make fields-integrate`.
 
 ### Need legacy data (kept for provenance)
 

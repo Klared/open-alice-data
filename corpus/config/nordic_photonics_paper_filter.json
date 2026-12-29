@@ -1,0 +1,81 @@
+{
+  "schema_version": 2,
+  "filter_name": "topic_guided_photonics_retrieval",
+  "definition": "Generating, guiding, manipulating or detecting light is the subject of the paper rather than a tool it uses.",
+  "automatic_acceptance": {
+    "explicit_photonics": true,
+    "intrinsically_photonics": true,
+    "derived_photonics_keyword": true
+  },
+  "paper_term_required_for": [
+    "broad_related"
+  ],
+  "conditional_acceptance": {
+    "derived_photonics_keyword_title_confirmed": {
+      "required_field": "title",
+      "required_evidence": "paper_level_photonics_term",
+      "reject_container_titles": true
+    }
+  },
+  "derived_keyword_only_domain_safeguard": {
+    "domains": [
+      "Social Sciences"
+    ],
+    "minimum_photonics_keyword_count_for_exception": 2,
+    "strong_title_abstract_patterns_for_exception": [
+      "\\bphotonic\\w*\\b",
+      "\\bplasmon\\w*\\b",
+      "\\bmetasurface\\w*\\b",
+      "\\boptical (?:waveguide|fib(?:er|re)|resonator)s?\\b",
+      "\\bfrequency combs?\\b",
+      "\\b(?:semiconductor|fib(?:er|re)|solid[- ]state) lasers?\\b"
+    ]
+  },
+  "container_title_patterns": [
+    "^(?:technical program|journal of selected topics|focus issue introduction|proceedings\\b|front matter|table of contents|editorial:|preface\\b)",
+    "\\[(?:lecture notes|conference program)\\]$"
+  ],
+  "paper_level_term_patterns": [
+    "\\bphotonic\\w*\\b",
+    "\\b(?:nano|bio|opto|magneto)photonic\\w*\\b",
+    "\\bplasmon\\w*\\b",
+    "\\bmetasurface\\w*\\b",
+    "\\bmetamaterials?\\b",
+    "\\b(?:optical|dielectric|silicon|nitride|slot|ridge|rib|nanophotonic|polymer) waveguides?\\b",
+    "\\b(?:semiconductor|diode|fib(?:er|re)|solid[- ]state|quantum[- ]cascade|quantum[- ]well|quantum[- ]dot|mode[- ]?locked|distributed[- ]feedback|surface[- ]emitting|random|dye|disk|nanowire|ultrafast|tunable|raman|free[- ]electron) lasers?\\b",
+    "\\blaser diodes?\\b",
+    "\\bvcsels?\\b",
+    "\\blasing\\b",
+    "\\bfrequency combs?\\b",
+    "\\boptical fib(?:er|re)s?\\b",
+    "\\bphoto[- ]?detectors?\\b",
+    "\\bphotodiodes?\\b",
+    "\\boptoelectronic\\w*\\b",
+    "\\belectro[- ]optic\\w*\\b",
+    "\\bnon[- ]?linear optic\\w*\\b",
+    "\\b(?:second|third|high)[- ](?:order )?harmonic generation\\b",
+    "\\bsupercontinuum\\b",
+    "\\bfour[- ]wave mixing\\b",
+    "\\boptical parametric\\b",
+    "\\boptical (?:resonator|microresonator|cavit|microcavit|modulator|switch|amplifier|communication|interconnect|transceiver|transmission system|soliton|antenna|nanoantenna|tweezer|coupler|grating|filter|isolator|metamaterial|network)\\w*\\b",
+    "\\bmicro[- ]?(?:ring|disk|toroid)s?\\b",
+    "\\bwhispering[- ]gallery\\b",
+    "\\bbragg (?:grating|reflector|mirror)s?\\b",
+    "\\blight[- ]emitting diodes?\\b",
+    "\\bultra[- ]?short (?:laser |light |optical )?pulses?\\b",
+    "\\b(?:femtosecond|attosecond) (?:laser|pulse)\\w*\\b",
+    "\\bdigital holograph\\w*\\b",
+    "\\bfotonik\\w*\\b",
+    "\\bphotoacoustic\\w*\\b"
+  ],
+  "paper_level_only_term_patterns": [],
+  "paper_fields": [
+    "title",
+    "abstract",
+    "keywords"
+  ],
+  "notes": [
+    "For this field the filter documents retrieval evidence; it does NOT decide what enters the corpus. Every candidate with a usable abstract is judged by the per-paper check.",
+    "The term patterns select derived keywords, confirm titles of works without an abstract, and drive the SweMetrics text net."
+  ]
+}

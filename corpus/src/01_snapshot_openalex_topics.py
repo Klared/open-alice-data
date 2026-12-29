@@ -6,12 +6,13 @@ import json
 import os
 import urllib.parse
 
+from utils.field_profile import SNAPSHOT_STEM
 from utils.openalex_utils import fetch_page
 from utils.settings import settings
 
 TOPICS_URL = "https://api.openalex.org/topics"
-OUTPUT = "data/openalex_topics_snapshot.jsonl"
-MANIFEST = "data/openalex_topics_snapshot_manifest.json"
+OUTPUT = f"{SNAPSHOT_STEM}.jsonl"
+MANIFEST = f"{SNAPSHOT_STEM}_manifest.json"
 PER_PAGE = 100
 SELECT_FIELDS = (
     "id",

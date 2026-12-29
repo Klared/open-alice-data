@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "note": "Lowest Eikos P(CORE) that admits an uncertain paper (eikos_min_p) and that counts as a CORE training label (train_core_min_p). See docs/METHODOLOGY.md, section 3.6.",
+  "photonics": {"train_core_min_p": 0.7, "eikos_min_p": 0.8},
+  "nanofabrication": {"train_core_min_p": 0.6, "eikos_min_p": 0.7}
+}

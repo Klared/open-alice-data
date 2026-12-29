@@ -1,16 +1,18 @@
 """Shared OpenAlex helpers with strict, auditable retrieval guarantees."""
 
 import datetime as dt
+import gzip
 import hashlib
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
 BASE_URL = "https://api.openalex.org/works"
 _MAILTO = os.environ.get("OPENALEX_MAILTO", "")
-_USER_AGENT = "kth-quantum-pipeline/1.0" + (f" (mailto:{_MAILTO})" if _MAILTO else "")
+_USER_AGENT = "openalex-client/1.0" + (f" (mailto:{_MAILTO})" if _MAILTO else "")
 
 
 def file_sha256(path):
@@ -21,17 +23,27 @@ def file_sha256(path):
     return digest.hexdigest()
 
 
-def fetch_page(url, retries=3):
-    req = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
+def fetch_page(url, retries=8):
+    headers = {"User-Agent": _USER_AGENT, "Accept-Encoding": "gzip"}
+    req = urllib.request.Request(url, headers=headers)
     for attempt in range(retries):
         try:
             with urllib.request.urlopen(req, timeout=90) as resp:
-                return json.loads(resp.read())
+                body = resp.read()
+                if resp.headers.get("Content-Encoding") == "gzip":
+                    body = gzip.decompress(body)
+                return json.loads(body)
         except Exception as exc:
-            if attempt == retries - 1:
+            # A rejected key or a bad filter fails at once; timeouts and rate limits are retried.
+            permanent = (
+                isinstance(exc, urllib.error.HTTPError)
+                and 400 <= exc.code < 500
+                and exc.code != 429
+            )
+            if permanent or attempt == retries - 1:
                 raise
             print(f"\n  retrying after error: {exc}")
-            time.sleep(2**attempt)
+            time.sleep(min(2**attempt, 30))
 
 
 def build_works_url(api_key="", mailto="", **params):

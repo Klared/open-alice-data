@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "term_groups": {
+    "direct": [
+      "nanofabrication",
+      "lithography",
+      "photolithography"
+    ],
+    "related": [
+      "nanostructures",
+      "nanowire",
+      "nems",
+      "mems",
+      "block copolymer",
+      "nanolithography",
+      "electron beam lithography",
+      "euv lithography",
+      "nanoimprint",
+      "nanoimprint lithography",
+      "soft lithography",
+      "block copolymer lithography",
+      "focused ion beam",
+      "atomic layer deposition",
+      "atomic layer etching",
+      "reactive ion etching",
+      "deep reactive ion etching",
+      "plasma etching",
+      "metal assisted chemical etching",
+      "microfabrication",
+      "micromachining",
+      "nanopatterning",
+      "molecular beam epitaxy",
+      "metalorganic chemical vapor deposition",
+      "chemical vapor deposition",
+      "thin film deposition",
+      "magnetron sputtering",
+      "nanowire growth",
+      "self assembled monolayers",
+      "two photon polymerization",
+      "direct laser writing",
+      "chemical mechanical polishing",
+      "wafer bonding",
+      "anodic aluminum oxide"
+    ]
+  },
+  "name_only_terms": [
+    "nanostructures",
+    "nanowire",
+    "nems",
+    "mems",
+    "block copolymer"
+  ],
+  "taxonomy_policy": {
+    "eligible_domains": [
+      "Physical Sciences"
+    ],
+    "conditional_domains": [
+      "Health Sciences",
+      "Life Sciences"
+    ],
+    "blocked_domains": [
+      "Social Sciences"
+    ]
+  }
+}
