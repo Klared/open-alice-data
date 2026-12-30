@@ -60,29 +60,12 @@ def accepted_work_ids() -> list[str]:
     return sorted(ids)  # sorted: row order, and so the fit, does not depend on file order
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--limit", type=int, default=0, help="fit only the first N works (dry run)")
-    ap.add_argument("--n-neighbors", type=int, default=N_NEIGHBORS)
-    ap.add_argument("--min-dist", type=float, default=MIN_DIST)
-    ap.add_argument("--spread", type=float, default=SPREAD)
-    ap.add_argument("--tag", default="", help="write caches/work_umap_<tag>.npz instead of the default (parameter sweeps)")
-    args = ap.parse_args()
-
+def project(x, n_neighbors=N_NEIGHBORS, min_dist=MIN_DIST, spread=SPREAD):
+    """The 2-D position of every row of `x` (normalised in place), and the variance the PCA keeps."""
     import umap
     from sklearn.decomposition import PCA
 
-    wids = accepted_work_ids()
-    cached = {w: i for i, w in enumerate(json.load(open(IDS_CACHE, encoding="utf-8")))}
-    wids = [w for w in wids if w in cached]
-    if args.limit:
-        wids = wids[: args.limit]
-    print(f"{len(wids)} accepted works with a cached embedding")
-
-    emb = np.load(EMB_CACHE, mmap_mode="r")
-    x = np.asarray(emb[[cached[w] for w in wids]], dtype=np.float32)
     x /= np.linalg.norm(x, axis=1, keepdims=True)
-
     t0 = time.time()
     pca = PCA(n_components=PCA_DIMS, random_state=SEED)
     x50 = pca.fit_transform(x).astype(np.float32)
@@ -93,13 +76,37 @@ def main() -> int:
     t0 = time.time()
     xy = umap.UMAP(
         n_components=2,
-        n_neighbors=args.n_neighbors,
-        min_dist=args.min_dist,
-        spread=args.spread,
+        n_neighbors=n_neighbors,
+        min_dist=min_dist,
+        spread=spread,
         metric="cosine",
         random_state=SEED,
     ).fit_transform(x50)
     print(f"UMAP done in {time.time() - t0:.0f}s")
+    return xy, explained
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=0, help="fit only the first N works (dry run)")
+    ap.add_argument("--n-neighbors", type=int, default=N_NEIGHBORS)
+    ap.add_argument("--min-dist", type=float, default=MIN_DIST)
+    ap.add_argument("--spread", type=float, default=SPREAD)
+    ap.add_argument("--tag", default="", help="write caches/work_umap_<tag>.npz instead of the default (parameter sweeps)")
+    args = ap.parse_args()
+
+    import umap
+
+    wids = accepted_work_ids()
+    cached = {w: i for i, w in enumerate(json.load(open(IDS_CACHE, encoding="utf-8")))}
+    wids = [w for w in wids if w in cached]
+    if args.limit:
+        wids = wids[: args.limit]
+    print(f"{len(wids)} accepted works with a cached embedding")
+
+    emb = np.load(EMB_CACHE, mmap_mode="r")
+    x = np.asarray(emb[[cached[w] for w in wids]], dtype=np.float32)
+    xy, explained = project(x, args.n_neighbors, args.min_dist, args.spread)
 
     if args.limit:
         print("dry run: nothing written")

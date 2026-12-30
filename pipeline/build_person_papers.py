@@ -55,11 +55,11 @@ WORK_LABELS = HERE / "data" / "work_domain_labels.json"
 UMAP_NPZ = HERE / "caches" / "work_umap.npz"  # from build_work_umap.py
 
 
-def load_umap_scaled() -> dict:
+def load_umap_scaled(path=UMAP_NPZ) -> dict:
     """wid -> (ux, uy) as ints 0..1000. Bounds come from ALL fitted works, not just tracked ones."""
-    if not UMAP_NPZ.exists():
-        raise SystemExit(f"{UMAP_NPZ} not found: run build_work_umap.py first")
-    z = np.load(UMAP_NPZ)
+    if not path.exists():
+        raise SystemExit(f"{path} not found: run build_work_umap.py first")
+    z = np.load(path)
     xy = z["xy"].astype(np.float64)
     lo = np.percentile(xy, 0.5, axis=0)
     hi = np.percentile(xy, 99.5, axis=0)

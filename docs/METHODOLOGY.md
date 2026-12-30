@@ -263,6 +263,8 @@ Quantum gets no counts here, because the app's own files are authoritative for i
 - **Thinker/Builder.** The quantum word lists over the titles and abstracts of the person's papers in the field; null when none of the words occurs. The lists were made for quantum research and count words such as "laser", "waveguide" and "deposition" as applied, so nearly everyone here is a Builder. Compare people within a field, not across fields. Both axes are pulled to the centre by n / (n + 2), with n the papers of the field.
 - **Collaborations.** The 8 co-authors in the same field, and the 8 other institutions, with most shared papers. A paper counts once per institution; the quantum file counts it once per co-author there.
 
+- **Positions.** Where a paper stands in the 3D view of a profile comes from a UMAP over the bge-large-en-v1.5 embeddings of all papers of the field, by the recipe, seed and scaling of the quantum map (`build_work_umap.py`). `pipeline/build_field_umap.py vectors` reuses the stored vector of each paper whose text has not changed and embeds the others with the local model, and `fit` makes one map per field. Subfields play no part in it: they only colour the papers. `make field-people` reads the maps from `FIELD_POSITIONS`; a paper without one gets -1. The maps of different fields are separate, so positions compare within a field only.
+
 **Limits.** Subfield membership is provisional (Section 3.7), and about two thirds of the photonics papers are in no subfield. The opt-outs of Section 3.4 are not applied by this step: apply them before anything made from these files is published.
 
 ### 3.10 The disciplines of photonics and nanofabrication

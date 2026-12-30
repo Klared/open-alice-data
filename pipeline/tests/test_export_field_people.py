@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import export_field_people as people_export  # noqa: E402
 import export_shards as shards  # noqa: E402
@@ -228,7 +230,7 @@ class ExportFieldPeople(unittest.TestCase):
         people = self.export()
         self.assertEqual((people[1]["country"], people[1]["field_papers"], people[1]["field_h_index"]), (None, 4, 3))
         self.assertEqual(people[1]["yearly"], {"2026": {"papers": 3, "citations": 9}})
-        self.assertEqual(self.rows[author_id(1)][0], [4, 0, 5, 1, [], "A title", "10.0/4", True])
+        self.assertEqual(self.rows[author_id(1)][0], [4, 0, 5, 1, [], "A title", "10.0/4", True, -1, -1])
         self.assertEqual((people[2]["first_year"], people[2]["last_year"], people[2]["yearly"]), (None, None, {}))
         self.assertEqual((self.file["coverage"]["country"], self.file["coverage"]["last_year"]), (1, 1))
 
@@ -249,6 +251,20 @@ class ExportFieldPeople(unittest.TestCase):
         folder = self.dir / "out" / "nanofabrication" / "person_papers"
         self.assertEqual(sorted(p.name for p in folder.iterdir()), [f"{i:02d}.json" for i in range(64)])
         self.assertEqual(list(shards.read_json(folder / "01.json")), [author_id(65)])
+
+    def test_papers_get_the_position_of_the_fit_and_minus_one_without_one(self):
+        self.papers(4, slot(1, AT_A))
+        self.export()
+        self.assertEqual({tuple(row[8:]) for row in self.rows[author_id(1)]}, {(-1, -1)})
+        self.assertEqual(self.report["fields"]["photonics"]["papers_with_position"], 0)
+        wids = [w["id"] for w in self.works]
+        for field in ("photonics", "nanofabrication"):
+            np.savez(self.dir / f"work_umap_{field}.npz", ids=np.array(wids[:3]), xy=np.array([[0, 5], [1, 6], [2, 7]], dtype=np.float32))
+        report = people_export.export(self.works_path, self.dir, self.people_path, self.manifest_path, self.topics_path,
+                                      self.dir / "out", self.dir)
+        rows = shards.read_json(self.dir / "out" / "photonics" / "person_papers" / "01.json")[author_id(1)]
+        self.assertEqual([row[8:] for row in rows], [[0, 0], [500, 500], [1000, 1000], [-1, -1]])
+        self.assertEqual((report["fields"]["photonics"]["papers"], report["fields"]["photonics"]["papers_with_position"]), (4, 3))
 
     def test_everyone_has_one_path_by_the_weights_of_all_topics_of_their_papers(self):
         for number in (1, 2):

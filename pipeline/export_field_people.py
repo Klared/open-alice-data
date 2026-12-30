@@ -345,12 +345,21 @@ def build_collaborations(people, papers_of, aliases):
     return dict(sorted(out.items()))
 
 
-def build_paper_shards(papers_of, members, order, with_abstract):
+def load_positions(folder, field):
+    """{work id: (ux, uy)} from build_field_umap.py, scaled as for the Quantum papers. Empty without a folder."""
+    if folder is None:
+        return {}
+    from build_person_papers import load_umap_scaled  # needs numpy
+
+    return load_umap_scaled(Path(folder) / f"work_umap_{field}.npz")
+
+
+def build_paper_shards(papers_of, members, order, with_abstract, positions):
     out = [{} for _ in range(N_SHARDS)]
     for person, papers in sorted(papers_of.items()):
         out[shard_of(person)][person] = sorted((
             [num(p.id), p.year or 0, p.citations, p.n_authors, [i for i, sid in enumerate(order) if sid in members[p.id]],
-             p.title, p.doi, p.id in with_abstract] for p in papers), key=lambda row: (row[1], row[0]))
+             p.title, p.doi, p.id in with_abstract, *positions.get(p.id, (-1, -1))] for p in papers), key=lambda row: (row[1], row[0]))
     return out
 
 
@@ -361,7 +370,7 @@ def write_json(path, value):
     tmp.replace(path)
 
 
-def export(works, scores, people_path, manifest_path, topics_path, out, config_path=shards.CONFIG, membership=shards.MEMBERSHIP):
+def export(works, scores, people_path, manifest_path, topics_path, out, positions_dir=None, config_path=shards.CONFIG, membership=shards.MEMBERSHIP):
     """Write the files of every field and return a report without names."""
     config, order, vectors_sha = shards.load_config(config_path)
     policy = shards.load_policy(membership, config, order, vectors_sha)
@@ -395,6 +404,8 @@ def export(works, scores, people_path, manifest_path, topics_path, out, config_p
                 "generated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
                 "source": {"repo": "Klared/open-alice-data", "commit": shards.git_commit(HERE)},
                 "works_sha256": works_sha, "scores_sha256": scores_sha}
+        positions = load_positions(positions_dir, field)
+        shown = {p.id for papers_ in papers_of.values() for p in papers_}
         tree, places = build_taxonomy(field, papers_of, mine, cutoffs)
         lengths = collections.Counter(len(p["tax_path"]) for p in places.values())
         found = topic_coverage(works, field, topics)
@@ -404,10 +415,11 @@ def export(works, scores, people_path, manifest_path, topics_path, out, config_p
             "membership": {k: policy[k] for k in ("policy", "version", "provisional", "prototype_version")},
             "current_year": counts["current_year"], "min_works": shards.MIN_WORKS, "subfield_order": sids,
             "coverage": coverage, "people": people,
-        }, build_collaborations(people, papers_of, aliases), build_paper_shards(papers_of, mine, sids, with_abstract),
+        }, build_collaborations(people, papers_of, aliases), build_paper_shards(papers_of, mine, sids, with_abstract, positions),
             {**head, "topics_sha256": topics_sha, "coverage": found, "taxonomy": tree, "people": places})
         report["fields"][field] = {"people": len(people), "in_quantum": sum(p["in_quantum"] for p in people),
-                                   "manifest_cells_checked": cells, "coverage": coverage, "topics": found}
+                                   "manifest_cells_checked": cells, "coverage": coverage, "topics": found,
+                                   "papers": len(shown), "papers_with_position": len(shown & positions.keys())}
     # Nothing is written until every field agrees with the manifest.
     for field, (people, collaborations, paper_shards, taxonomy) in built.items():
         folder = Path(out) / field
@@ -427,8 +439,9 @@ def main():
     ap.add_argument("--manifest", type=Path, required=True, help="manifest.json of export_shards.py, made from the same files")
     ap.add_argument("--topics", type=Path, required=True, help="openalex_topics_snapshot.jsonl: where each topic belongs")
     ap.add_argument("--out", type=Path, required=True, help="folder that gets one folder per field")
+    ap.add_argument("--positions", type=Path, help="output folder of build_field_umap.py; without it no paper has a position")
     args = ap.parse_args()
-    print(json.dumps(export(args.works, args.scores, args.people, args.manifest, args.topics, args.out), indent=2))
+    print(json.dumps(export(args.works, args.scores, args.people, args.manifest, args.topics, args.out, args.positions), indent=2))
 
 
 if __name__ == "__main__":
